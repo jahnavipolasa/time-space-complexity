@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big O — 100 Complexity Challenges</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --muted: #7a8299;
+    --accent: #00d9a6;
+    --accent2: #0099ff;
+    --danger: #ff4d6d;
+    --warn: #ffb347;
+    --code-bg: #0d1117;
+    --code-border: rgba(0,217,166,0.2);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 860px; margin: 0 auto;
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+    -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+    height: 60px; gap: 16px;
+  }
+  .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .header-stats {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    gap: 20px; font-size: 13px; color: var(--muted);
+  }
+  .stat-val { color: var(--text); font-weight: 600; }
+  .progress-bar-wrap {
+    height: 3px; background: var(--surface2);
+    position: relative; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--accent);
+    width: 0%; -webkit-transition: width 0.4s ease; transition: width 0.4s ease;
+  }
+
+  /* ─── MAIN ─── */
+  .main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ─── INTRO ─── */
+  .intro {
+    text-align: center; padding: 48px 24px 40px;
+    border-bottom: 1px solid var(--border); margin-bottom: 40px;
+  }
+  .intro-badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(0,217,166,0.3);
+    padding: 4px 14px; border-radius: 99px; margin-bottom: 16px;
+  }
+  .intro h1 {
+    font-size: clamp(28px, 5vw, 48px); font-weight: 800;
+    line-height: 1.1; letter-spacing: -1px; margin-bottom: 14px;
+  }
+  .intro h1 em { font-style: normal; color: var(--accent); }
+  .intro p { font-size: 15px; color: var(--muted); max-width: 520px; margin: 0 auto 28px; }
+  .meta-chips {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+    gap: 10px; -ms-flex-wrap: wrap; flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 12px; padding: 5px 14px;
+    border-radius: 99px; border: 1px solid var(--border2);
+    color: var(--muted); background: var(--surface);
+  }
+  .chip b { color: var(--text); }
+
+  /* ─── FILTER ─── */
+  .filter-row {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    gap: 8px; -ms-flex-wrap: wrap; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .filter-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; padding: 6px 16px; border-radius: 99px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--muted); cursor: pointer;
+    -webkit-transition: all .15s; transition: all .15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--border2); }
+  .filter-btn.active { background: var(--accent); color: #000; border-color: transparent; font-weight: 600; }
+
+  /* ─── QUESTION CARD ─── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+    -webkit-transition: border-color .2s; transition: border-color .2s;
+  }
+  .q-card.answered-correct { border-color: rgba(0,217,166,0.4); }
+  .q-card.answered-wrong   { border-color: rgba(255,77,109,0.4); }
+
+  .q-header {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start;
+    gap: 14px; padding: 20px 20px 0;
+  }
+  .q-num {
+    min-width: 32px; height: 32px; border-radius: 8px;
+    background: var(--surface2);
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+    -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--border); margin-top: 2px;
+  }
+  .q-num.correct { background: rgba(0,217,166,0.15); color: var(--accent); border-color: rgba(0,217,166,0.3); }
+  .q-num.wrong   { background: rgba(255,77,109,0.15); color: var(--danger); border-color: rgba(255,77,109,0.3); }
+
+  .q-content { -webkit-box-flex: 1; -ms-flex: 1; flex: 1; }
+  .q-tags {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    gap: 6px; margin-bottom: 8px; -ms-flex-wrap: wrap; flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 4px;
+  }
+  .tag-time  { background: rgba(0,153,255,0.15); color: #4db8ff; }
+  .tag-space { background: rgba(255,179,71,0.15); color: #ffb347; }
+  .tag-both  { background: rgba(0,217,166,0.12); color: var(--accent); }
+  .tag-hard  { background: rgba(255,77,109,0.12); color: var(--danger); }
+  .tag-med   { background: rgba(255,179,71,0.12); color: var(--warn); }
+  .tag-easy  { background: rgba(0,217,166,0.12); color: var(--accent); }
+
+  .q-text { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+
+  /* code block */
+  .code-wrap { margin: 0 20px 16px; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; line-height: 1.7;
+    overflow-x: auto; color: #e8eaf0;
+    white-space: pre;
+  }
+  .kw  { color: #ff7eb6; }
+  .fn  { color: #79c0ff; }
+  .cm  { color: #485873; font-style: italic; }
+  .num { color: #79c0ff; }
+  .st  { color: #a5d6ff; }
+  .op  { color: #ff9580; }
+
+  /* options */
+  .options { padding: 4px 20px 20px; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    width: 100%; text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text); cursor: pointer;
+    -webkit-transition: all .15s; transition: all .15s;
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: rgba(0,217,166,0.4); background: rgba(0,217,166,0.05); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { background: rgba(0,217,166,0.12); border-color: var(--accent); color: var(--accent); }
+  .opt-btn.wrong   { background: rgba(255,77,109,0.10); border-color: var(--danger);  color: var(--danger); }
+  .opt-letter {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--border); display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex;
+    -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+    -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+    font-size: 11px; font-weight: 700; -ms-flex-negative: 0; flex-shrink: 0;
+  }
+  .opt-btn.correct .opt-letter { background: var(--accent); color: #000; }
+  .opt-btn.wrong   .opt-letter { background: var(--danger); color: #fff; }
+
+  /* explanation */
+  .explanation {
+    display: none; margin: 0 20px 20px;
+    background: var(--code-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 16px;
+    font-size: 13px; line-height: 1.75; color: #c0cce0;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--accent); }
+  .explanation .wrong-note { color: var(--danger); }
+
+  /* ─── SCORECARD ─── */
+  #scorecard {
+    display: none; text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 32px; margin-bottom: 40px;
+  }
+  .score-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column;
+    flex-direction: column; -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+    -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+    margin: 0 auto 24px; background: rgba(0,217,166,0.06);
+  }
+  .score-num { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .score-den { font-size: 14px; color: var(--muted); }
+  .score-grid {
+    display: -webkit-box; display: -ms-flexbox; display: flex;
+    -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+    gap: 32px; margin: 24px 0;
+  }
+  .score-stat { font-size: 13px; color: var(--muted); }
+  .score-stat b { display: block; font-size: 22px; font-weight: 700; color: var(--text); }
+  .restart-btn {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    padding: 12px 32px; border-radius: 99px;
+    background: var(--accent); color: #000; border: none; cursor: pointer;
+    -webkit-transition: opacity .15s; transition: opacity .15s; margin-top: 8px;
+  }
+  .restart-btn:hover { opacity: 0.85; }
+
+  /* ─── HIDDEN ─── */
+  .hidden { display: none !important; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align: center; padding: 60px 24px; color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 600px) {
+    .header-stats { gap: 12px; font-size: 12px; }
+    .main { padding: 24px 16px 60px; }
+    pre { font-size: 12px; }
+    .opt-btn { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">Big<span>O</span> &nbsp;·&nbsp; 100 Drills</div>
+    <div class="header-stats">
+      <span><span class="stat-val" id="h-answered">0</span>/100</span>
+      <span>✓ <span class="stat-val" id="h-correct">0</span></span>
+      <span>✗ <span class="stat-val" id="h-wrong">0</span></span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="prog-bar"></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="intro">
+    <div class="intro-badge">DSA Master Series</div>
+    <h1>Time &amp; Space<br><em>Complexity</em> Drills</h1>
+    <p>100 carefully crafted questions spanning arrays, recursion, sorting, graphs, dynamic programming and more. No generic examples.</p>
+    <div class="meta-chips">
+      <span class="chip"><b>100</b> questions</span>
+      <span class="chip"><b>Time + Space</b> complexity</span>
+      <span class="chip"><b>Instant</b> explanations</span>
+      <span class="chip"><b>Score</b> tracked</span>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterQ(this,'all')">All (100)</button>
+    <button class="filter-btn" onclick="filterQ(this,'time')">Time only</button>
+    <button class="filter-btn" onclick="filterQ(this,'space')">Space only</button>
+    <button class="filter-btn" onclick="filterQ(this,'both')">Both</button>
+    <button class="filter-btn" onclick="filterQ(this,'unanswered')">Unanswered</button>
+    <button class="filter-btn" onclick="filterQ(this,'wrong')">Wrong</button>
+  </div>
+
+  <div id="scorecard">
+    <div class="score-circle">
+      <div class="score-num" id="sc-num">0</div>
+      <div class="score-den">/ 100</div>
+    </div>
+    <div style="font-size:22px;font-weight:800;margin-bottom:6px" id="sc-msg">—</div>
+    <div style="font-size:14px;color:var(--muted)" id="sc-sub">—</div>
+    <div class="score-grid">
+      <div class="score-stat"><b id="sc-correct">0</b>Correct</div>
+      <div class="score-stat"><b id="sc-wrong">0</b>Wrong</div>
+      <div class="score-stat"><b id="sc-pct">0%</b>Accuracy</div>
+    </div>
+    <button class="restart-btn" onclick="restartAll()">Restart Quiz</button>
+  </div>
+
+  <div id="q-container"></div>
+  <div class="empty hidden" id="empty-state">No questions match this filter.</div>
+</div>
+
+<script>
+var answered = 0, correct = 0, wrong = 0;
+var state = {}; // qIndex -> 'correct' | 'wrong'
+var currentFilter = 'all';
+
+var Q = [
+  // ── 1
+  { tags:['time','hard'], text:'What is the time complexity of this function?',
+    code:
+'<span class="kw">function</span> <span class="fn">findPairs</span>(arr, target) {\n'+
+'  <span class="kw">const</span> seen = {};\n'+
+'  <span class="kw">let</span> count = <span class="num">0</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> x <span class="kw">of</span> arr) {\n'+
+'    <span class="kw">if</span> (seen[target - x]) count++;\n'+
+'    seen[x] = <span class="kw">true</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> count;\n'+
+'}',
+    opts:['O(n²)','O(n log n)','O(n)','O(1)'], ans:2,
+    exp:'The function loops over the array <strong>once</strong> (O(n)) and does a hash-map lookup per element (O(1) each). Total: <strong>O(n)</strong>. The key insight is that the hash object lookup <code>seen[target-x]</code> is constant time, avoiding the need for a nested loop.' },
+
+  // ── 2
+  { tags:['space','med'], text:'What is the space complexity of this recursive function?',
+    code:
+'<span class="kw">function</span> <span class="fn">factorial</span>(n) {\n'+
+'  <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;\n'+
+'  <span class="kw">return</span> n * <span class="fn">factorial</span>(n - <span class="num">1</span>);\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n²)'], ans:2,
+    exp:'Each recursive call adds a frame to the call stack. For input n, there are <strong>n frames</strong> alive simultaneously at peak depth. Even though each frame stores only one variable, the stack itself grows linearly → <strong>O(n) space</strong>.' },
+
+  // ── 3
+  { tags:['time','easy'], text:'What is the time complexity of this bubble sort?',
+    code:
+'<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < n; i++)\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">0</span>; j < n - i - <span class="num">1</span>; j++)\n'+
+'    <span class="kw">if</span> (arr[j] > arr[j+<span class="num">1</span>])\n'+
+'      [arr[j], arr[j+<span class="num">1</span>]] = [arr[j+<span class="num">1</span>], arr[j]];',
+    opts:['O(n)','O(n log n)','O(n²)','O(2ⁿ)'], ans:2,
+    exp:'Two nested loops both bounded by n give roughly n×n/2 comparisons = <strong>O(n²)</strong>. Even though the inner bound shrinks (n-i-1), the dominant term is still n², so we drop constants.' },
+
+  // ── 4
+  { tags:['both','hard'], text:'Analyse both time AND space for this merge sort:',
+    code:
+'<span class="kw">function</span> <span class="fn">mergeSort</span>(arr) {\n'+
+'  <span class="kw">if</span> (arr.length <= <span class="num">1</span>) <span class="kw">return</span> arr;\n'+
+'  <span class="kw">const</span> mid = Math.floor(arr.length / <span class="num">2</span>);\n'+
+'  <span class="kw">return</span> <span class="fn">merge</span>(\n'+
+'    <span class="fn">mergeSort</span>(arr.slice(<span class="num">0</span>, mid)),\n'+
+'    <span class="fn">mergeSort</span>(arr.slice(mid))\n'+
+'  );\n'+
+'}',
+    opts:['Time O(n²), Space O(1)','Time O(n log n), Space O(n)','Time O(n log n), Space O(log n)','Time O(n²), Space O(n)'], ans:1,
+    exp:'Merge sort splits log n times and merges O(n) work per level → <strong>Time O(n log n)</strong>. Each merge creates new arrays; at any point the total auxiliary memory across all live calls is proportional to n → <strong>Space O(n)</strong>.' },
+
+  // ── 5
+  { tags:['time','med'], text:'What is the time complexity of binary search on a sorted array of n elements?',
+    code:
+'<span class="kw">function</span> <span class="fn">bSearch</span>(arr, t) {\n'+
+'  <span class="kw">let</span> lo = <span class="num">0</span>, hi = arr.length - <span class="num">1</span>;\n'+
+'  <span class="kw">while</span> (lo <= hi) {\n'+
+'    <span class="kw">let</span> mid = (lo + hi) >> <span class="num">1</span>;\n'+
+'    <span class="kw">if</span> (arr[mid] === t) <span class="kw">return</span> mid;\n'+
+'    <span class="kw">else if</span> (arr[mid] < t) lo = mid + <span class="num">1</span>;\n'+
+'    <span class="kw">else</span> hi = mid - <span class="num">1</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> -<span class="num">1</span>;\n'+
+'}',
+    opts:['O(n)','O(log n)','O(1)','O(n log n)'], ans:1,
+    exp:'Each iteration halves the search space. Starting at n elements, after k steps we have n/2ᵏ elements. We stop when n/2ᵏ = 1, so k = log₂n. <strong>O(log n)</strong>. For n=1 billion, only ~30 iterations needed.' },
+
+  // ── 6
+  { tags:['space','hard'], text:'What is the space complexity of BFS on a graph with V vertices and E edges?',
+    code:
+'<span class="kw">function</span> <span class="fn">bfs</span>(graph, start) {\n'+
+'  <span class="kw">const</span> visited = <span class="kw">new</span> Set();\n'+
+'  <span class="kw">const</span> queue = [start];\n'+
+'  <span class="kw">while</span> (queue.length) {\n'+
+'    <span class="kw">const</span> node = queue.shift();\n'+
+'    <span class="kw">if</span> (visited.has(node)) <span class="kw">continue</span>;\n'+
+'    visited.add(node);\n'+
+'    graph[node].forEach(n => queue.push(n));\n'+
+'  }\n'+
+'}',
+    opts:['O(E)','O(V)','O(V + E)','O(V²)'], ans:1,
+    exp:'The <strong>queue</strong> and <strong>visited set</strong> each hold at most V elements (each vertex is enqueued once). So the space used by these structures is <strong>O(V)</strong>. Note: the graph itself costs O(V+E) to store, but that is input space, not auxiliary space.' },
+
+  // ── 7
+  { tags:['time','hard'], text:'What is the time complexity of this dynamic programming solution?',
+    code:
+'<span class="kw">function</span> <span class="fn">lcs</span>(s1, s2) {\n'+
+'  <span class="kw">const</span> m = s1.length, n = s2.length;\n'+
+'  <span class="kw">const</span> dp = Array.from({length: m+<span class="num">1</span>},\n'+
+'    () => <span class="kw">new</span> Array(n+<span class="num">1</span>).fill(<span class="num">0</span>));\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i <= m; i++)\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">1</span>; j <= n; j++)\n'+
+'      dp[i][j] = s1[i-<span class="num">1</span>] === s2[j-<span class="num">1</span>]\n'+
+'        ? dp[i-<span class="num">1</span>][j-<span class="num">1</span>] + <span class="num">1</span>\n'+
+'        : Math.max(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>]);\n'+
+'  <span class="kw">return</span> dp[m][n];\n'+
+'}',
+    opts:['O(m + n)','O(m × n)','O(m log n)','O(2^(m+n))'], ans:1,
+    exp:'The nested loops run exactly m × n times, one per cell of the dp table. Each cell takes O(1) to compute. Total: <strong>O(m × n)</strong>. This is why DP dramatically improves over the exponential brute-force recursive approach.' },
+
+  // ── 8
+  { tags:['both','med'], text:'Analyse time AND space for this function:',
+    code:
+'<span class="kw">function</span> <span class="fn">twoSum</span>(nums, target) {\n'+
+'  <span class="kw">const</span> map = <span class="kw">new</span> Map();\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < nums.length; i++) {\n'+
+'    <span class="kw">const</span> comp = target - nums[i];\n'+
+'    <span class="kw">if</span> (map.has(comp)) <span class="kw">return</span> [map.get(comp), i];\n'+
+'    map.set(nums[i], i);\n'+
+'  }\n'+
+'}',
+    opts:['Time O(n²), Space O(1)','Time O(n), Space O(n)','Time O(n log n), Space O(n)','Time O(n), Space O(1)'], ans:1,
+    exp:'Single loop = <strong>Time O(n)</strong>. The Map can store up to n entries in the worst case (no pair found until the end) = <strong>Space O(n)</strong>. This is the classic time-space trade-off: we pay O(n) memory to drop from O(n²) brute-force time to O(n).' },
+
+  // ── 9
+  { tags:['time','easy'], text:'What is the worst-case time complexity of QuickSort?',
+    code:
+'<span class="cm">// QuickSort with last element as pivot</span>\n'+
+'<span class="kw">function</span> <span class="fn">quickSort</span>(arr, lo, hi) {\n'+
+'  <span class="kw">if</span> (lo < hi) {\n'+
+'    <span class="kw">const</span> p = <span class="fn">partition</span>(arr, lo, hi);\n'+
+'    <span class="fn">quickSort</span>(arr, lo, p - <span class="num">1</span>);\n'+
+'    <span class="fn">quickSort</span>(arr, p + <span class="num">1</span>, hi);\n'+
+'  }\n'+
+'}',
+    opts:['O(n log n)','O(n)','O(n²)','O(log n)'], ans:2,
+    exp:'Worst case occurs on an already sorted (or reverse sorted) array. The pivot always lands at one end, producing partitions of size 0 and n-1. This gives n recursive calls each doing O(n) work → <strong>O(n²)</strong>. Average case is O(n log n) with random pivot.' },
+
+  // ── 10
+  { tags:['space','easy'], text:'What is the space complexity of iterative QuickSort (using an explicit stack)?',
+    code:
+'<span class="cm">// iterative, uses auxiliary stack</span>\n'+
+'<span class="kw">function</span> <span class="fn">quickSortIter</span>(arr) {\n'+
+'  <span class="kw">const</span> stack = [[<span class="num">0</span>, arr.length - <span class="num">1</span>]];\n'+
+'  <span class="kw">while</span> (stack.length) {\n'+
+'    <span class="kw">const</span> [lo, hi] = stack.pop();\n'+
+'    <span class="kw">if</span> (lo >= hi) <span class="kw">continue</span>;\n'+
+'    <span class="kw">const</span> p = <span class="fn">partition</span>(arr, lo, hi);\n'+
+'    stack.push([lo, p-<span class="num">1</span>], [p+<span class="num">1</span>, hi]);\n'+
+'  }\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n log n)'], ans:2,
+    exp:'Worst case: the stack holds one range per element (sorted input with bad pivot). The explicit stack can grow up to O(n) entries. <strong>O(n) space worst case</strong>. With smart pivot selection and tail-call optimization, best case is O(log n).' },
+
+  // ── 11
+  { tags:['time','hard'], text:'Time complexity of this sliding window approach:',
+    code:
+'<span class="kw">function</span> <span class="fn">maxSubarraySum</span>(arr, k) {\n'+
+'  <span class="kw">let</span> sum = <span class="num">0</span>, max = -Infinity;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < k; i++) sum += arr[i];\n'+
+'  max = sum;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = k; i < arr.length; i++) {\n'+
+'    sum += arr[i] - arr[i - k];\n'+
+'    <span class="kw">if</span> (sum > max) max = sum;\n'+
+'  }\n'+
+'  <span class="kw">return</span> max;\n'+
+'}',
+    opts:['O(k × n)','O(n²)','O(n)','O(k)'], ans:2,
+    exp:'The first loop runs k times, the second loop runs n-k times. Total = k + (n-k) = n operations. <strong>O(n)</strong>. The sliding window trick avoids recomputing the sum from scratch each time (which would be O(k×n)), instead adding one element and removing one.' },
+
+  // ── 12
+  { tags:['both','hard'], text:'Time AND space for Dijkstra with a min-heap (V vertices, E edges):',
+    code:
+'<span class="cm">// Priority queue (min-heap) based Dijkstra</span>\n'+
+'<span class="cm">// dist[v] = shortest distance from source</span>\n'+
+'<span class="cm">// heap stores [dist, vertex] pairs</span>\n'+
+'<span class="cm">// Each edge is relaxed at most once</span>',
+    opts:['Time O(V²), Space O(V)','Time O((V+E) log V), Space O(V+E)','Time O(E log V), Space O(V)','Time O(V log V), Space O(E)'], ans:1,
+    exp:'Each vertex is extracted from the heap once (O(V log V)) and each edge relaxation may trigger a heap update (O(E log V)). Total: <strong>O((V+E) log V)</strong>. Space: the dist array is O(V), the heap holds at most V+E entries → <strong>O(V+E)</strong>.' },
+
+  // ── 13
+  { tags:['time','med'], text:'What is the average time complexity for a hash table lookup?',
+    code:
+'<span class="kw">const</span> map = <span class="kw">new</span> Map();\n'+
+'<span class="cm">// n insertions...</span>\n'+
+'map.set(<span class="st">"alice"</span>, <span class="num">42</span>);\n'+
+'<span class="cm">// then a lookup:</span>\n'+
+'<span class="kw">const</span> val = map.get(<span class="st">"alice"</span>);\n'+
+'<span class="cm">// how fast is map.get?</span>',
+    opts:['O(n)','O(log n)','O(1)','O(n²)'], ans:2,
+    exp:'A hash table computes a hash of the key (O(1)) and directly indexes a bucket. Average case: <strong>O(1)</strong>. Worst case (all keys hash to same bucket = degenerate chaining): O(n). In practice, with a good hash function, we always assume O(1).' },
+
+  // ── 14
+  { tags:['space','hard'], text:'Space complexity of this memoized Fibonacci:',
+    code:
+'<span class="kw">function</span> <span class="fn">fib</span>(n, memo = {}) {\n'+
+'  <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> n;\n'+
+'  <span class="kw">if</span> (memo[n]) <span class="kw">return</span> memo[n];\n'+
+'  memo[n] = <span class="fn">fib</span>(n-<span class="num">1</span>, memo) + <span class="fn">fib</span>(n-<span class="num">2</span>, memo);\n'+
+'  <span class="kw">return</span> memo[n];\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(2ⁿ)'], ans:2,
+    exp:'The memo object stores one entry per unique n value from 0 to n → <strong>O(n) space for memo</strong>. The call stack depth is also O(n) (the first call goes all the way down to fib(0) before returning). Total space: O(n). Compare to non-memoized: O(2ⁿ) time and O(n) stack.' },
+
+  // ── 15
+  { tags:['time','hard'], text:'What is the time complexity of this matrix multiplication?',
+    code:
+'<span class="kw">function</span> <span class="fn">matMul</span>(A, B) {\n'+
+'  <span class="kw">const</span> n = A.length;\n'+
+'  <span class="kw">const</span> C = Array.from({length:n}, () => <span class="kw">new</span> Array(n).fill(<span class="num">0</span>));\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < n; i++)\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">0</span>; j < n; j++)\n'+
+'      <span class="kw">for</span> (<span class="kw">let</span> k = <span class="num">0</span>; k < n; k++)\n'+
+'        C[i][j] += A[i][k] * B[k][j];\n'+
+'  <span class="kw">return</span> C;\n'+
+'}',
+    opts:['O(n²)','O(n² log n)','O(n³)','O(n⁴)'], ans:2,
+    exp:'Three nested loops, each running n times → n × n × n = <strong>O(n³)</strong>. For n=1000 matrices, that\'s 10⁹ operations. Strassen\'s algorithm improves this to O(n^2.807), and the best known is ~O(n^2.37), but the naive version is always O(n³).' },
+
+  // ── 16
+  { tags:['both','med'], text:'Time AND space for depth-first search on a graph?',
+    code:
+'<span class="kw">function</span> <span class="fn">dfs</span>(graph, node, visited = <span class="kw">new</span> Set()) {\n'+
+'  visited.add(node);\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> neighbor <span class="kw">of</span> graph[node]) {\n'+
+'    <span class="kw">if</span> (!visited.has(neighbor))\n'+
+'      <span class="fn">dfs</span>(graph, neighbor, visited);\n'+
+'  }\n'+
+'}',
+    opts:['Time O(V²), Space O(V)','Time O(V+E), Space O(V)','Time O(V log E), Space O(E)','Time O(E), Space O(V+E)'], ans:1,
+    exp:'Each vertex is visited once and each edge is traversed once → <strong>Time O(V+E)</strong>. Space: the visited set holds up to V nodes, the call stack depth is at most V (in a path graph) → <strong>Space O(V)</strong>.' },
+
+  // ── 17
+  { tags:['time','easy'], text:'What is the time complexity of accessing the middle element of a linked list?',
+    code:
+'<span class="kw">function</span> <span class="fn">getMiddle</span>(head) {\n'+
+'  <span class="kw">let</span> slow = head, fast = head;\n'+
+'  <span class="kw">while</span> (fast && fast.next) {\n'+
+'    slow = slow.next;\n'+
+'    fast = fast.next.next;\n'+
+'  }\n'+
+'  <span class="kw">return</span> slow;\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n²)'], ans:2,
+    exp:'We must traverse half the list. Even though fast moves at 2× speed, the number of steps is proportional to n. <strong>O(n)</strong>. Unlike arrays (O(1) random access), linked lists have no direct indexing — you always walk from the head.' },
+
+  // ── 18
+  { tags:['space','med'], text:'What is the space complexity of this in-place reversal?',
+    code:
+'<span class="kw">function</span> <span class="fn">reverseArray</span>(arr) {\n'+
+'  <span class="kw">let</span> left = <span class="num">0</span>, right = arr.length - <span class="num">1</span>;\n'+
+'  <span class="kw">while</span> (left < right) {\n'+
+'    <span class="kw">const</span> tmp = arr[left];\n'+
+'    arr[left] = arr[right];\n'+
+'    arr[right] = tmp;\n'+
+'    left++; right--;\n'+
+'  }\n'+
+'  <span class="kw">return</span> arr;\n'+
+'}',
+    opts:['O(n)','O(log n)','O(n²)','O(1)'], ans:3,
+    exp:'The swap is done in-place using just a single temp variable <code>tmp</code>. No new arrays are created. Regardless of input size, only a constant number of extra variables exist → <strong>O(1) auxiliary space</strong>.' },
+
+  // ── 19
+  { tags:['time','hard'], text:'Time complexity of the KMP string matching algorithm (text length n, pattern length m):',
+    code:
+'<span class="cm">// KMP: preprocess pattern into failure function</span>\n'+
+'<span class="cm">// then scan text once using failure function</span>\n'+
+'<span class="cm">// Preprocessing: O(m)</span>\n'+
+'<span class="cm">// Matching phase scans text left to right</span>\n'+
+'<span class="cm">// Never goes back — pointer only moves forward</span>',
+    opts:['O(n × m)','O(n + m)','O(n log m)','O(m²)'], ans:1,
+    exp:'KMP preprocesses the pattern in <strong>O(m)</strong> and then scans the text once in <strong>O(n)</strong> — the key is the failure function ensures the text pointer never moves backward. Total: <strong>O(n + m)</strong>. Compare to naive: O(n×m).' },
+
+  // ── 20
+  { tags:['both','easy'], text:'Time AND space for this function that counts character frequencies:',
+    code:
+'<span class="kw">function</span> <span class="fn">charFreq</span>(s) {\n'+
+'  <span class="kw">const</span> freq = {};\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> ch <span class="kw">of</span> s) {\n'+
+'    freq[ch] = (freq[ch] || <span class="num">0</span>) + <span class="num">1</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> freq;\n'+
+'}',
+    opts:['Time O(n), Space O(1)','Time O(n²), Space O(n)','Time O(n), Space O(k) where k=distinct chars','Time O(n log n), Space O(n)'], ans:2,
+    exp:'<strong>Time O(n)</strong>: one pass through the string. <strong>Space O(k)</strong> where k is the number of distinct characters. If the alphabet is fixed (e.g. lowercase ASCII = 26), k is bounded by a constant and we say O(1) space. For arbitrary Unicode strings, k can grow with n.' },
+
+  // ── 21
+  { tags:['time','hard'], text:'What is the time complexity of heap operations in a priority queue?',
+    code:
+'<span class="cm">// Min-heap of n elements</span>\n'+
+'heap.insert(val);    <span class="cm">// insert one element</span>\n'+
+'heap.extractMin();   <span class="cm">// remove & return minimum</span>\n'+
+'heap.peek();         <span class="cm">// view minimum without removal</span>',
+    opts:['insert O(1), extract O(n), peek O(1)','insert O(log n), extract O(log n), peek O(1)','insert O(n), extract O(log n), peek O(log n)','All three O(log n)'], ans:1,
+    exp:'<strong>Insert</strong>: add at end, bubble-up → O(log n). <strong>Extract-min</strong>: swap root with last, bubble-down → O(log n). <strong>Peek</strong>: root is always the minimum → O(1). The heap property guarantees the minimum is always accessible in constant time.' },
+
+  // ── 22
+  { tags:['space','hard'], text:'Space complexity of building a trie from n words with average length L:',
+    code:
+'<span class="kw">class</span> TrieNode {\n'+
+'  <span class="fn">constructor</span>() {\n'+
+'    <span class="kw">this</span>.children = {};\n'+
+'    <span class="kw">this</span>.isEnd = <span class="kw">false</span>;\n'+
+'  }\n'+
+'}\n'+
+'<span class="cm">// Insert n words, each of avg length L</span>\n'+
+'<span class="cm">// Worst case: no shared prefixes</span>',
+    opts:['O(n)','O(n × L)','O(L)','O(n + L)'], ans:1,
+    exp:'Each character of each word can create a new TrieNode in the worst case (no shared prefixes). With n words each of length L, that\'s up to n×L nodes total → <strong>O(n × L) space</strong>. In practice, shared prefixes reduce this significantly — that\'s the whole point of a trie.' },
+
+  // ── 23
+  { tags:['time','med'], text:'What is the time complexity of finding all subsets of a set?',
+    code:
+'<span class="kw">function</span> <span class="fn">subsets</span>(nums) {\n'+
+'  <span class="kw">const</span> result = [[]];\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> num <span class="kw">of</span> nums) {\n'+
+'    <span class="kw">const</span> len = result.length;\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < len; i++)\n'+
+'      result.push([...result[i], num]);\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n²)','O(n × 2ⁿ)','O(2ⁿ)','O(n!)'], ans:1,
+    exp:'There are 2ⁿ subsets. Each subset has average length n/2 (to copy). Total work = 2ⁿ × O(n) = <strong>O(n × 2ⁿ)</strong>. Just counting subsets is O(2ⁿ), but since we copy arrays, the spread operator adds a factor of n.' },
+
+  // ── 24
+  { tags:['both','hard'], text:'Time AND space for this coin change DP:',
+    code:
+'<span class="kw">function</span> <span class="fn">coinChange</span>(coins, amount) {\n'+
+'  <span class="kw">const</span> dp = <span class="kw">new</span> Array(amount + <span class="num">1</span>).fill(Infinity);\n'+
+'  dp[<span class="num">0</span>] = <span class="num">0</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> a = <span class="num">1</span>; a <= amount; a++)\n'+
+'    <span class="kw">for</span> (<span class="kw">const</span> c <span class="kw">of</span> coins)\n'+
+'      <span class="kw">if</span> (c <= a) dp[a] = Math.min(dp[a], dp[a-c]+<span class="num">1</span>);\n'+
+'  <span class="kw">return</span> dp[amount] === Infinity ? -<span class="num">1</span> : dp[amount];\n'+
+'}',
+    opts:['Time O(amount), Space O(coins)','Time O(amount × coins), Space O(amount)','Time O(amount²), Space O(amount)','Time O(coins × amount²), Space O(amount²)'], ans:1,
+    exp:'Outer loop runs <code>amount</code> times, inner loop runs <code>coins.length</code> times → <strong>Time O(amount × coins)</strong>. We maintain a single dp array of length amount+1 → <strong>Space O(amount)</strong>. Classic bottom-up DP space optimization.' },
+
+  // ── 25
+  { tags:['time','easy'], text:'Time complexity of checking if a number n is prime?',
+    code:
+'<span class="kw">function</span> <span class="fn">isPrime</span>(n) {\n'+
+'  <span class="kw">if</span> (n < <span class="num">2</span>) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i * i <= n; i++) {\n'+
+'    <span class="kw">if</span> (n % i === <span class="num">0</span>) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> <span class="kw">true</span>;\n'+
+'}',
+    opts:['O(n)','O(n/2)','O(√n)','O(log n)'], ans:2,
+    exp:'The loop runs from 2 up to √n (because if n = a×b and a ≤ b, then a ≤ √n). So the loop runs at most √n times → <strong>O(√n)</strong>. This is better than O(n) (naive trial division up to n) and worse than O(log n) (probabilistic tests).' },
+
+  // ── 26
+  { tags:['space','med'], text:'Space complexity of an iterative DFS using an explicit stack:',
+    code:
+'<span class="kw">function</span> <span class="fn">dfsIter</span>(root) {\n'+
+'  <span class="kw">if</span> (!root) <span class="kw">return</span>;\n'+
+'  <span class="kw">const</span> stack = [root];\n'+
+'  <span class="kw">while</span> (stack.length) {\n'+
+'    <span class="kw">const</span> node = stack.pop();\n'+
+'    <span class="kw">if</span> (node.right) stack.push(node.right);\n'+
+'    <span class="kw">if</span> (node.left)  stack.push(node.left);\n'+
+'  }\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n²)'], ans:2,
+    exp:'In the worst case (a completely unbalanced tree / linked list), the stack can hold all n nodes at once → <strong>O(n) space</strong>. For a balanced binary tree, the stack holds at most O(log n) nodes at any time, but we express the worst case.' },
+
+  // ── 27
+  { tags:['time','hard'], text:'Time complexity of building a suffix array using the naive O(n² log n) approach:',
+    code:
+'<span class="kw">function</span> <span class="fn">buildSuffixArray</span>(s) {\n'+
+'  <span class="kw">const</span> n = s.length;\n'+
+'  <span class="kw">const</span> suffixes = [];\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < n; i++)\n'+
+'    suffixes.push([s.slice(i), i]); <span class="cm">// O(n) per slice</span>\n'+
+'  suffixes.sort((a,b) => a[<span class="num">0</span>] < b[<span class="num">0</span>] ? -<span class="num">1</span> : <span class="num">1</span>); <span class="cm">// O(n² log n)</span>\n'+
+'  <span class="kw">return</span> suffixes.map(x => x[<span class="num">1</span>]);\n'+
+'}',
+    opts:['O(n log n)','O(n²)','O(n² log n)','O(n³)'], ans:2,
+    exp:'Sorting n suffixes requires O(n log n) comparisons. Each comparison compares two strings of up to length n → O(n) per comparison. Total: <strong>O(n² log n)</strong>. The DC3/SA-IS algorithms achieve O(n) by clever bucketing — a huge improvement for large texts.' },
+
+  // ── 28
+  { tags:['both','med'], text:'Time AND space for level-order traversal (BFS) of a binary tree with n nodes:',
+    code:
+'<span class="kw">function</span> <span class="fn">levelOrder</span>(root) {\n'+
+'  <span class="kw">if</span> (!root) <span class="kw">return</span> [];\n'+
+'  <span class="kw">const</span> result = [], queue = [root];\n'+
+'  <span class="kw">while</span> (queue.length) {\n'+
+'    <span class="kw">const</span> level = [];\n'+
+'    <span class="kw">let</span> size = queue.length;\n'+
+'    <span class="kw">while</span> (size--) {\n'+
+'      <span class="kw">const</span> node = queue.shift();\n'+
+'      level.push(node.val);\n'+
+'      <span class="kw">if</span> (node.left)  queue.push(node.left);\n'+
+'      <span class="kw">if</span> (node.right) queue.push(node.right);\n'+
+'    }\n'+
+'    result.push(level);\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['Time O(n), Space O(n)','Time O(n log n), Space O(log n)','Time O(n²), Space O(n)','Time O(n), Space O(log n)'], ans:0,
+    exp:'Every node is visited exactly once → <strong>Time O(n)</strong>. The <code>queue</code> holds at most one full level at a time. The widest level in a complete binary tree has n/2 nodes → <strong>Space O(n)</strong>. The result array also stores all n values, confirming O(n) space.' },
+
+  // ── 29
+  { tags:['time','med'], text:'Time complexity of the Sieve of Eratosthenes to find all primes up to n:',
+    code:
+'<span class="kw">function</span> <span class="fn">sieve</span>(n) {\n'+
+'  <span class="kw">const</span> primes = <span class="kw">new</span> Array(n+<span class="num">1</span>).fill(<span class="kw">true</span>);\n'+
+'  primes[<span class="num">0</span>] = primes[<span class="num">1</span>] = <span class="kw">false</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i * i <= n; i++) {\n'+
+'    <span class="kw">if</span> (primes[i])\n'+
+'      <span class="kw">for</span> (<span class="kw">let</span> j = i*i; j <= n; j += i)\n'+
+'        primes[j] = <span class="kw">false</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> primes;\n'+
+'}',
+    opts:['O(n)','O(n log n)','O(n log log n)','O(√n)'], ans:2,
+    exp:'The inner loop runs n/2 + n/3 + n/5 + n/7 + ... times (once per prime multiple). By the harmonic series of primes, this sum equals <strong>O(n log log n)</strong> — one of the most elegant complexity results. For n=10⁶, log log n ≈ 3, so it\'s nearly linear.' },
+
+  // ── 30
+  { tags:['space','hard'], text:'Space complexity of this recursive tree path-finding (height h):',
+    code:
+'<span class="kw">function</span> <span class="fn">allPaths</span>(root) {\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  <span class="kw">function</span> <span class="fn">dfs</span>(node, path) {\n'+
+'    <span class="kw">if</span> (!node) <span class="kw">return</span>;\n'+
+'    path.push(node.val);\n'+
+'    <span class="kw">if</span> (!node.left && !node.right)\n'+
+'      result.push([...path]);\n'+
+'    <span class="fn">dfs</span>(node.left, path);\n'+
+'    <span class="fn">dfs</span>(node.right, path);\n'+
+'    path.pop();\n'+
+'  }\n'+
+'  <span class="fn">dfs</span>(root, []);\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n)','O(h)','O(n × h)','O(2ⁿ)'], ans:2,
+    exp:'The <code>path</code> array holds at most h elements (tree height). The <code>result</code> array stores all root-to-leaf paths — in a complete binary tree, there are 2^(h-1) ≈ n/2 leaves, each path has length h. Total output size: <strong>O(n × h)</strong>. The call stack also uses O(h).' },
+
+  // ── 31
+  { tags:['time','easy'], text:'Time complexity of rotating an array k positions to the right?',
+    code:
+'<span class="kw">function</span> <span class="fn">rotate</span>(arr, k) {\n'+
+'  k = k % arr.length;\n'+
+'  <span class="fn">reverse</span>(arr, <span class="num">0</span>, arr.length - <span class="num">1</span>);\n'+
+'  <span class="fn">reverse</span>(arr, <span class="num">0</span>, k - <span class="num">1</span>);\n'+
+'  <span class="fn">reverse</span>(arr, k, arr.length - <span class="num">1</span>);\n'+
+'}\n'+
+'<span class="cm">// reverse() is O(n)</span>',
+    opts:['O(k)','O(n + k)','O(n)','O(n²)'], ans:2,
+    exp:'Three reverse operations: O(n) + O(k) + O(n-k) = O(n). Even though we call reverse 3 times, the combined work is still proportional to n. <strong>O(n)</strong>. This is elegant — 3 reversal trick achieves rotation without allocating extra array space.' },
+
+  // ── 32
+  { tags:['both','hard'], text:'Time AND space for topological sort (Kahn\'s BFS algorithm)?',
+    code:
+'<span class="cm">// V vertices, E edges, adjacency list</span>\n'+
+'<span class="cm">// 1. Compute in-degree of every vertex: O(V+E)</span>\n'+
+'<span class="cm">// 2. Add zero in-degree vertices to queue</span>\n'+
+'<span class="cm">// 3. Process queue: decrement neighbors\' in-degrees</span>\n'+
+'<span class="cm">// 4. If queue empties before all vertices → cycle</span>',
+    opts:['Time O(V²), Space O(V)','Time O(V+E), Space O(V)','Time O(E log V), Space O(E)','Time O(V log V), Space O(V+E)'], ans:1,
+    exp:'Computing in-degrees visits every edge once (O(E)) and every vertex once (O(V)). The BFS also processes each vertex and edge once. Total: <strong>Time O(V+E)</strong>. Space: the in-degree array, queue, and result each hold at most V elements → <strong>Space O(V)</strong>.' },
+
+  // ── 33
+  { tags:['time','med'], text:'Time complexity of this naive string search (Rabin-Karp without rolling hash)?',
+    code:
+'<span class="kw">function</span> <span class="fn">naiveSearch</span>(text, pattern) {\n'+
+'  <span class="kw">const</span> n = text.length, m = pattern.length;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i <= n - m; i++) {\n'+
+'    <span class="kw">if</span> (text.slice(i, i+m) === pattern)\n'+
+'      <span class="kw">return</span> i;\n'+
+'  }\n'+
+'  <span class="kw">return</span> -<span class="num">1</span>;\n'+
+'}',
+    opts:['O(n)','O(n + m)','O(n × m)','O(m log n)'], ans:2,
+    exp:'The outer loop runs O(n) times. <code>text.slice(i, i+m)</code> creates a substring of length m (O(m)) and compares it (O(m)). So each iteration is O(m) → total <strong>O(n × m)</strong>. For n=10⁶ text and m=1000 pattern, that\'s 10⁹ operations.' },
+
+  // ── 34
+  { tags:['space','easy'], text:'What is the space complexity of counting sort?',
+    code:
+'<span class="kw">function</span> <span class="fn">countSort</span>(arr, max) {\n'+
+'  <span class="kw">const</span> count = <span class="kw">new</span> Array(max + <span class="num">1</span>).fill(<span class="num">0</span>);\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> x <span class="kw">of</span> arr) count[x]++;\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  count.forEach((c, v) => {\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < c; i++) result.push(v);\n'+
+'  });\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n)','O(max)','O(n + max)','O(log n)'], ans:2,
+    exp:'Two allocations: the <code>count</code> array of size max+1, and the <code>result</code> array of size n. Total auxiliary space: <strong>O(n + max)</strong>. If max >> n (e.g. sorting 10 numbers in range 0..10⁶), this space cost is dominated by max. That\'s the trade-off of counting sort.' },
+
+  // ── 35
+  { tags:['time','hard'], text:'Time complexity of union-find (disjoint set union) with path compression + rank?',
+    code:
+'<span class="cm">// With path compression (in find)</span>\n'+
+'<span class="cm">// and union by rank</span>\n'+
+'<span class="cm">// Amortized cost per operation?</span>\n'+
+'find(x);   <span class="cm">// path compress to root</span>\n'+
+'union(a,b);<span class="cm">// merge by rank</span>',
+    opts:['O(log n) per operation','O(n) per operation','O(α(n)) per operation — nearly O(1)','O(1) always'], ans:2,
+    exp:'With both optimizations, each operation runs in <strong>O(α(n))</strong> amortized time, where α is the inverse Ackermann function. For all practical values of n (even n = 10⁸⁰), α(n) ≤ 5. It\'s effectively O(1) but technically not constant. One of the most elegant complexity results.' },
+
+  // ── 36
+  { tags:['both','med'], text:'Time AND space for this recursive flood fill:',
+    code:
+'<span class="kw">function</span> <span class="fn">floodFill</span>(grid, r, c, newColor) {\n'+
+'  <span class="kw">const</span> orig = grid[r][c];\n'+
+'  <span class="kw">if</span> (orig === newColor) <span class="kw">return</span>;\n'+
+'  <span class="kw">function</span> <span class="fn">fill</span>(r, c) {\n'+
+'    <span class="kw">if</span> (r<<span class="num">0</span>||r>=grid.length||c<<span class="num">0</span>||c>=grid[<span class="num">0</span>].length) <span class="kw">return</span>;\n'+
+'    <span class="kw">if</span> (grid[r][c] !== orig) <span class="kw">return</span>;\n'+
+'    grid[r][c] = newColor;\n'+
+'    <span class="fn">fill</span>(r+<span class="num">1</span>,c); <span class="fn">fill</span>(r-<span class="num">1</span>,c);\n'+
+'    <span class="fn">fill</span>(r,c+<span class="num">1</span>); <span class="fn">fill</span>(r,c-<span class="num">1</span>);\n'+
+'  }\n'+
+'  <span class="fn">fill</span>(r, c);\n'+
+'}',
+    opts:['Time O(m×n), Space O(1)','Time O(m×n), Space O(m×n)','Time O(m+n), Space O(m×n)','Time O(m²×n²), Space O(m×n)'], ans:1,
+    exp:'In the worst case (entire grid is same color), every cell is visited once → <strong>Time O(m×n)</strong>. The call stack depth can be up to m×n in the worst case (snake-shaped fill path) → <strong>Space O(m×n)</strong>.' },
+
+  // ── 37
+  { tags:['time','easy'], text:'Time complexity of finding the nth Fibonacci number iteratively:',
+    code:
+'<span class="kw">function</span> <span class="fn">fib</span>(n) {\n'+
+'  <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> n;\n'+
+'  <span class="kw">let</span> a = <span class="num">0</span>, b = <span class="num">1</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i <= n; i++) {\n'+
+'    <span class="kw">let</span> tmp = a + b;\n'+
+'    a = b; b = tmp;\n'+
+'  }\n'+
+'  <span class="kw">return</span> b;\n'+
+'}',
+    opts:['O(2ⁿ)','O(n log n)','O(log n)','O(n)'], ans:3,
+    exp:'The loop runs exactly n-1 times, doing O(1) work each iteration → <strong>O(n)</strong>. Compare to naive recursion: O(2ⁿ). Matrix exponentiation can compute Fibonacci in O(log n) but requires O(1) space too.' },
+
+  // ── 38
+  { tags:['space','hard'], text:'Space complexity of this balanced BST (AVL/Red-Black) of n nodes:',
+    code:
+'<span class="cm">// Each node stores:</span>\n'+
+'<span class="cm">// - value</span>\n'+
+'<span class="cm">// - left pointer</span>\n'+
+'<span class="cm">// - right pointer</span>\n'+
+'<span class="cm">// - height (AVL) or color (RB)</span>\n'+
+'<span class="cm">// n nodes total in the tree</span>',
+    opts:['O(log n)','O(n)','O(n log n)','O(n²)'], ans:1,
+    exp:'The tree stores exactly n nodes, each with a constant number of fields → <strong>O(n) space</strong>. The height is O(log n) for a balanced tree, which only tells you about traversal stack depth, not total storage. Storage is always O(n) — one slot per element.' },
+
+  // ── 39
+  { tags:['time','hard'], text:'What is the time complexity of Prim\'s MST algorithm with adjacency matrix?',
+    code:
+'<span class="cm">// V vertices, E edges</span>\n'+
+'<span class="cm">// Adjacency matrix representation</span>\n'+
+'<span class="cm">// Find minimum weight edge at each step</span>\n'+
+'<span class="cm">// using linear scan of distance array</span>',
+    opts:['O(E log V)','O(V + E)','O(V²)','O(V × E)'], ans:2,
+    exp:'With adjacency matrix, finding the minimum key vertex at each step requires scanning all V vertices (O(V)). This is done V times → <strong>O(V²)</strong>. With a min-heap and adjacency list, it improves to O((V+E) log V). O(V²) is better when E ≈ V² (dense graphs).' },
+
+  // ── 40
+  { tags:['both','med'], text:'Time AND space for building a max-heap from an unsorted array in-place:',
+    code:
+'<span class="kw">function</span> <span class="fn">heapify</span>(arr) {\n'+
+'  <span class="kw">const</span> n = arr.length;\n'+
+'  <span class="cm">// Start from last non-leaf, sift down</span>\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = Math.floor(n/<span class="num">2</span>)-<span class="num">1</span>; i >= <span class="num">0</span>; i--)\n'+
+'    <span class="fn">siftDown</span>(arr, i, n);\n'+
+'  <span class="kw">return</span> arr; <span class="cm">// in-place!</span>\n'+
+'}',
+    opts:['Time O(n log n), Space O(1)','Time O(n²), Space O(n)','Time O(n), Space O(1)','Time O(n log n), Space O(log n)'], ans:2,
+    exp:'Counter-intuitively, heapify from bottom-up is <strong>O(n)</strong>, not O(n log n). Lower nodes do less sift-down work (half the nodes are leaves → O(1)), and the sum of all work telescopes to O(2n) = O(n). Space is <strong>O(1)</strong> since the heap is built in-place.' },
+
+  // ── 41
+  { tags:['time','med'], text:'Time complexity of this two-pointer approach for 3Sum?',
+    code:
+'<span class="kw">function</span> <span class="fn">threeSum</span>(nums) {\n'+
+'  nums.sort((a,b) => a-b); <span class="cm">// O(n log n)</span>\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < nums.length - <span class="num">2</span>; i++) {\n'+
+'    <span class="kw">let</span> lo = i+<span class="num">1</span>, hi = nums.length-<span class="num">1</span>;\n'+
+'    <span class="kw">while</span> (lo < hi) { <span class="cm">/* two-pointer scan */</span>\n'+
+'      lo++; <span class="cm">// or hi--</span>\n'+
+'    }\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n)','O(n log n)','O(n²)','O(n³)'], ans:2,
+    exp:'Sort is O(n log n). Outer loop runs O(n) times; for each i, the two-pointer inner scan is O(n). Total after sorting: O(n²). Since O(n²) dominates O(n log n), the overall complexity is <strong>O(n²)</strong>. Better than the brute-force O(n³) triple nested loop.' },
+
+  // ── 42
+  { tags:['space','med'], text:'Space complexity of iterative in-order traversal using a stack:',
+    code:
+'<span class="kw">function</span> <span class="fn">inOrder</span>(root) {\n'+
+'  <span class="kw">const</span> stack = [], result = [];\n'+
+'  <span class="kw">let</span> curr = root;\n'+
+'  <span class="kw">while</span> (curr || stack.length) {\n'+
+'    <span class="kw">while</span> (curr) { stack.push(curr); curr = curr.left; }\n'+
+'    curr = stack.pop();\n'+
+'    result.push(curr.val);\n'+
+'    curr = curr.right;\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n log n)'], ans:2,
+    exp:'The stack holds at most the height of the tree at any time. For a balanced tree that\'s O(log n); for a skewed tree (linked list shape) it\'s O(n). Since we analyze worst case, it\'s <strong>O(n) space</strong>. The result array also holds n values.' },
+
+  // ── 43
+  { tags:['time','hard'], text:'Time complexity of the Floyd-Warshall all-pairs shortest path algorithm?',
+    code:
+'<span class="kw">function</span> <span class="fn">floydWarshall</span>(dist) {\n'+
+'  <span class="kw">const</span> n = dist.length;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> k = <span class="num">0</span>; k < n; k++)\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < n; i++)\n'+
+'      <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">0</span>; j < n; j++)\n'+
+'        dist[i][j] = Math.min(\n'+
+'          dist[i][j], dist[i][k] + dist[k][j]);\n'+
+'}',
+    opts:['O(V²)','O(V² log V)','O(V³)','O(V² + E)'], ans:2,
+    exp:'Three nested loops, each running V times → <strong>O(V³)</strong>. This computes shortest paths between every pair of vertices. For sparse graphs with many vertices, Dijkstra from each source (O(V × (V+E) log V)) can be faster, but Floyd-Warshall is simpler to implement.' },
+
+  // ── 44
+  { tags:['both','easy'], text:'Time AND space for reversing a linked list iteratively?',
+    code:
+'<span class="kw">function</span> <span class="fn">reverseList</span>(head) {\n'+
+'  <span class="kw">let</span> prev = <span class="kw">null</span>, curr = head;\n'+
+'  <span class="kw">while</span> (curr) {\n'+
+'    <span class="kw">const</span> next = curr.next;\n'+
+'    curr.next = prev;\n'+
+'    prev = curr;\n'+
+'    curr = next;\n'+
+'  }\n'+
+'  <span class="kw">return</span> prev;\n'+
+'}',
+    opts:['Time O(n²), Space O(n)','Time O(n), Space O(n)','Time O(n log n), Space O(1)','Time O(n), Space O(1)'], ans:3,
+    exp:'One pass through all n nodes → <strong>Time O(n)</strong>. Only three pointer variables (prev, curr, next) are used, regardless of list size → <strong>Space O(1)</strong>. This is optimal — you can\'t do better than O(n) time since every node must be touched.' },
+
+  // ── 45
+  { tags:['time','med'], text:'Time complexity of checking if a string is a valid palindrome?',
+    code:
+'<span class="kw">function</span> <span class="fn">isPalindrome</span>(s) {\n'+
+'  s = s.toLowerCase().replace(/[^a-z0-9]/g, <span class="st">""</span>);\n'+
+'  <span class="kw">let</span> lo = <span class="num">0</span>, hi = s.length - <span class="num">1</span>;\n'+
+'  <span class="kw">while</span> (lo < hi) {\n'+
+'    <span class="kw">if</span> (s[lo] !== s[hi]) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'    lo++; hi--;\n'+
+'  }\n'+
+'  <span class="kw">return</span> <span class="kw">true</span>;\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n²)'], ans:2,
+    exp:'The <code>replace</code> and <code>toLowerCase</code> each scan the string once (O(n)). The two-pointer while loop runs at most n/2 times (O(n)). Total: O(n) + O(n) = <strong>O(n)</strong>. The two-pointer approach is efficient because it never revisits a character.' },
+
+  // ── 46
+  { tags:['space','hard'], text:'Space complexity of storing all permutations of n elements?',
+    code:
+'<span class="kw">function</span> <span class="fn">permutations</span>(arr) {\n'+
+'  <span class="kw">if</span> (arr.length <= <span class="num">1</span>) <span class="kw">return</span> [arr];\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < arr.length; i++) {\n'+
+'    <span class="kw">const</span> rest = [...arr.slice(<span class="num">0</span>,i), ...arr.slice(i+<span class="num">1</span>)];\n'+
+'    <span class="kw">for</span> (<span class="kw">const</span> p <span class="kw">of</span> <span class="fn">permutations</span>(rest))\n'+
+'      result.push([arr[i], ...p]);\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n)','O(n²)','O(n × n!)','O(2ⁿ)'], ans:2,
+    exp:'There are n! permutations, each of length n. Storing all of them requires <strong>O(n × n!) space</strong>. For n=10: 10! = 3,628,800 permutations × 10 elements = ~36 million stored values. This is why permutation-based approaches are only feasible for very small n.' },
+
+  // ── 47
+  { tags:['time','easy'], text:'Time complexity of inserting into a sorted array (maintaining sorted order)?',
+    code:
+'<span class="kw">function</span> <span class="fn">insertSorted</span>(arr, val) {\n'+
+'  <span class="kw">let</span> i = arr.length - <span class="num">1</span>;\n'+
+'  arr.push(<span class="num">0</span>); <span class="cm">// expand</span>\n'+
+'  <span class="kw">while</span> (i >= <span class="num">0</span> && arr[i] > val) {\n'+
+'    arr[i + <span class="num">1</span>] = arr[i];\n'+
+'    i--;\n'+
+'  }\n'+
+'  arr[i + <span class="num">1</span>] = val;\n'+
+'  <span class="kw">return</span> arr;\n'+
+'}',
+    opts:['O(1)','O(log n)','O(n)','O(n log n)'], ans:2,
+    exp:'Binary search could find the insertion position in O(log n), but shifting elements to make room still takes O(n) in the worst case (inserting at the beginning shifts all elements). <strong>O(n)</strong>. This is why insertion into a sorted array is slow — a balanced BST does it in O(log n).' },
+
+  // ── 48
+  { tags:['both','hard'], text:'Time AND space for this iterative segment tree build on n elements?',
+    code:
+'<span class="cm">// Segment tree stores 2n nodes in array</span>\n'+
+'<span class="kw">function</span> <span class="fn">buildSegTree</span>(arr) {\n'+
+'  <span class="kw">const</span> n = arr.length;\n'+
+'  <span class="kw">const</span> tree = <span class="kw">new</span> Array(<span class="num">2</span> * n).fill(<span class="num">0</span>);\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < n; i++) tree[n + i] = arr[i];\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = n - <span class="num">1</span>; i > <span class="num">0</span>; i--)\n'+
+'    tree[i] = tree[<span class="num">2</span>*i] + tree[<span class="num">2</span>*i+<span class="num">1</span>];\n'+
+'  <span class="kw">return</span> tree;\n'+
+'}',
+    opts:['Time O(n log n), Space O(n)','Time O(n), Space O(n)','Time O(n), Space O(n log n)','Time O(n²), Space O(n)'], ans:1,
+    exp:'Build: O(n) to fill leaves + O(n) to compute internal nodes = <strong>Time O(n)</strong>. The tree array has exactly 2n entries → <strong>Space O(n)</strong>. Queries and updates are O(log n). This is one of the most practical data structures in competitive programming.' },
+
+  // ── 49
+  { tags:['time','hard'], text:'Time complexity of this backtracking N-Queens solver?',
+    code:
+'<span class="kw">function</span> <span class="fn">solveNQueens</span>(n) {\n'+
+'  <span class="kw">const</span> board = Array.from({length:n}, ()=><span class="kw">new</span> Array(n).fill(<span class="st">"."</span>));\n'+
+'  <span class="kw">const</span> results = [];\n'+
+'  <span class="kw">function</span> <span class="fn">bt</span>(row) {\n'+
+'    <span class="kw">if</span> (row === n) { results.push(board.map(r=>r.join(<span class="st">""</span>))); <span class="kw">return</span>; }\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> col = <span class="num">0</span>; col < n; col++)\n'+
+'      <span class="kw">if</span> (<span class="fn">isSafe</span>(board, row, col, n))\n'+
+'        { board[row][col]=<span class="st">"Q"</span>; <span class="fn">bt</span>(row+<span class="num">1</span>); board[row][col]=<span class="st">"."</span>; }\n'+
+'  }\n'+
+'  <span class="fn">bt</span>(<span class="num">0</span>); <span class="kw">return</span> results;\n'+
+'}',
+    opts:['O(n²)','O(n!)','O(2ⁿ)','O(n × n!)'], ans:1,
+    exp:'At each row we try up to n columns, pruning invalid placements. In the worst case without pruning, it\'s n × (n-1) × (n-2) × ... × 1 = n! configurations. With pruning, it\'s tighter, but the Big O bound is still <strong>O(n!)</strong>. For n=15, there are ~2 trillion paths.' },
+
+  // ── 50
+  { tags:['both','med'], text:'Time AND space for this prefix sum array construction and query:',
+    code:
+'<span class="kw">function</span> <span class="fn">buildPrefix</span>(arr) {\n'+
+'  <span class="kw">const</span> prefix = [<span class="num">0</span>];\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> x <span class="kw">of</span> arr) prefix.push(prefix.at(-<span class="num">1</span>) + x);\n'+
+'  <span class="kw">return</span> prefix; <span class="cm">// O(n) build</span>\n'+
+'}\n'+
+'<span class="kw">function</span> <span class="fn">rangeSum</span>(prefix, l, r) {\n'+
+'  <span class="kw">return</span> prefix[r+<span class="num">1</span>] - prefix[l]; <span class="cm">// O(1) query</span>\n'+
+'}',
+    opts:['Build O(n²), Query O(1)','Build O(n), Query O(n)','Build O(n), Query O(1)','Build O(n log n), Query O(1)'], ans:2,
+    exp:'Build: single pass → <strong>O(n)</strong>. Each subsequent range sum query is just two array lookups and a subtraction → <strong>O(1)</strong> per query. Space: O(n) for the prefix array. This is a classic preprocessing trade-off: O(n) upfront cost for O(1) query time vs O(n) per query naively.' },
+
+  // ── 51
+  { tags:['time','easy'], text:'Time complexity of deleting from the middle of a doubly linked list (given a node pointer)?',
+    code:
+'<span class="kw">function</span> <span class="fn">deleteNode</span>(node) {\n'+
+'  node.prev.next = node.next;\n'+
+'  <span class="kw">if</span> (node.next) node.next.prev = node.prev;\n'+
+'  node.prev = <span class="kw">null</span>;\n'+
+'  node.next = <span class="kw">null</span>;\n'+
+'}',
+    opts:['O(n)','O(log n)','O(1)','O(n²)'], ans:2,
+    exp:'Given a direct pointer to the node, deletion requires only updating the previous and next pointers — a constant number of operations. <strong>O(1)</strong>. This is one of the key advantages of linked lists over arrays: deletion by pointer is O(1) vs O(n) for arrays (which must shift elements).' },
+
+  // ── 52
+  { tags:['space','hard'], text:'Space complexity of Morris in-order traversal (no stack, no recursion):',
+    code:
+'<span class="cm">// Morris traversal creates/destroys</span>\n'+
+'<span class="cm">// temporary links in the tree</span>\n'+
+'<span class="cm">// Algorithm:</span>\n'+
+'<span class="cm">// 1. If no left child: visit, go right</span>\n'+
+'<span class="cm">// 2. Else: find in-order predecessor</span>\n'+
+'<span class="cm">// 3. Create/destroy temporary thread</span>',
+    opts:['O(n)','O(log n)','O(h)','O(1)'], ans:3,
+    exp:'Morris traversal achieves in-order traversal in <strong>O(1) extra space</strong> by temporarily modifying tree links (creating "threads") and then restoring them. No stack and no recursion are used. Time complexity is O(n) — each edge is traversed at most twice.' },
+
+  // ── 53
+  { tags:['time','med'], text:'Time complexity of counting the number of set bits in n using Brian Kernighan\'s trick?',
+    code:
+'<span class="kw">function</span> <span class="fn">countBits</span>(n) {\n'+
+'  <span class="kw">let</span> count = <span class="num">0</span>;\n'+
+'  <span class="kw">while</span> (n > <span class="num">0</span>) {\n'+
+'    n = n & (n - <span class="num">1</span>); <span class="cm">// clears lowest set bit</span>\n'+
+'    count++;\n'+
+'  }\n'+
+'  <span class="kw">return</span> count;\n'+
+'}',
+    opts:['O(n)','O(log n)','O(number of set bits in n)','O(1)'], ans:2,
+    exp:'Each iteration clears exactly one set bit. The loop runs once per set bit. In the worst case (n = 0b11...1), there are log₂(n) set bits. So the complexity is <strong>O(k)</strong> where k is the number of 1-bits, which is at most O(log n). Faster than the naive O(log n) bit-by-bit scan when few bits are set.' },
+
+  // ── 54
+  { tags:['both','hard'], text:'Time AND space for Bellman-Ford shortest path (V vertices, E edges):',
+    code:
+'<span class="kw">function</span> <span class="fn">bellmanFord</span>(edges, V, src) {\n'+
+'  <span class="kw">const</span> dist = <span class="kw">new</span> Array(V).fill(Infinity);\n'+
+'  dist[src] = <span class="num">0</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < V - <span class="num">1</span>; i++)\n'+
+'    <span class="kw">for</span> (<span class="kw">const</span> [u, v, w] <span class="kw">of</span> edges)\n'+
+'      <span class="kw">if</span> (dist[u] + w < dist[v]) dist[v] = dist[u] + w;\n'+
+'  <span class="kw">return</span> dist;\n'+
+'}',
+    opts:['Time O(V²), Space O(V)','Time O(V×E), Space O(V)','Time O(E log V), Space O(E)','Time O(V+E), Space O(V)'], ans:1,
+    exp:'Outer loop runs V-1 times, inner loop processes all E edges → <strong>Time O(V×E)</strong>. Only the dist array of size V is allocated → <strong>Space O(V)</strong>. Bellman-Ford is slower than Dijkstra but handles negative edge weights (Dijkstra cannot).' },
+
+  // ── 55
+  { tags:['time','easy'], text:'Time complexity of selection sort?',
+    code:
+'<span class="kw">function</span> <span class="fn">selectionSort</span>(arr) {\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < arr.length; i++) {\n'+
+'    <span class="kw">let</span> minIdx = i;\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> j = i+<span class="num">1</span>; j < arr.length; j++)\n'+
+'      <span class="kw">if</span> (arr[j] < arr[minIdx]) minIdx = j;\n'+
+'    [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];\n'+
+'  }\n'+
+'  <span class="kw">return</span> arr;\n'+
+'}',
+    opts:['O(n log n)','O(n)','O(n²)','O(n² log n)'], ans:2,
+    exp:'For each of the n positions, we scan the remaining unsorted portion to find the minimum. Total comparisons: (n-1) + (n-2) + ... + 1 = n(n-1)/2 = <strong>O(n²)</strong>. Unlike bubble sort, selection sort always does exactly O(n²) comparisons — even on sorted input.' },
+
+  // ── 56
+  { tags:['both','med'], text:'Time AND space for this stack-based valid parentheses checker?',
+    code:
+'<span class="kw">function</span> <span class="fn">isValid</span>(s) {\n'+
+'  <span class="kw">const</span> stack = [];\n'+
+'  <span class="kw">const</span> pairs = {<span class="st">")"</span>:<span class="st">"("</span>, <span class="st">"}"</span>:<span class="st">"{"</span>, <span class="st">"]"</span>:<span class="st">"["</span>};\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> ch <span class="kw">of</span> s) {\n'+
+'    <span class="kw">if</span> (<span class="st">"([{"</span>.includes(ch)) stack.push(ch);\n'+
+'    <span class="kw">else if</span> (stack.pop() !== pairs[ch]) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> stack.length === <span class="num">0</span>;\n'+
+'}',
+    opts:['Time O(n²), Space O(n)','Time O(n), Space O(1)','Time O(n), Space O(n)','Time O(n log n), Space O(n)'], ans:2,
+    exp:'Single pass through s → <strong>Time O(n)</strong>. The stack holds open brackets — worst case (all open) the stack stores n/2 elements → <strong>Space O(n)</strong>. Note: the <code>pairs</code> object has fixed 3 keys, so it\'s O(1) space, not O(n).' },
+
+  // ── 57
+  { tags:['time','hard'], text:'Time complexity of Rabin-Karp with a rolling hash (text n, pattern m)?',
+    code:
+'<span class="cm">// Rolling hash: remove leftmost char, add rightmost</span>\n'+
+'<span class="cm">// Hash computation: O(m) initially, then O(1) per slide</span>\n'+
+'<span class="cm">// Hash comparison: O(1) for hash, O(m) if hash matches</span>\n'+
+'<span class="cm">// Total slides: n - m + 1</span>',
+    opts:['O(n × m) worst case, O(n + m) average','O(n) always','O(n + m) always','O(m × log n)'], ans:0,
+    exp:'Average case: O(m) initial hash + O(n) slides (each O(1)) = <strong>O(n + m)</strong>. Worst case (hash collision every time): each of the n-m+1 slides triggers an O(m) string comparison → <strong>O(n × m)</strong>. A good hash function makes the worst case very rare in practice.' },
+
+  // ── 58
+  { tags:['space','med'], text:'Space complexity of this iterative Fibonacci (the BEST version)?',
+    code:
+'<span class="kw">function</span> <span class="fn">fib</span>(n) {\n'+
+'  <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> n;\n'+
+'  <span class="kw">let</span> prev = <span class="num">0</span>, curr = <span class="num">1</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i <= n; i++) {\n'+
+'    [prev, curr] = [curr, prev + curr];\n'+
+'  }\n'+
+'  <span class="kw">return</span> curr;\n'+
+'}',
+    opts:['O(n)','O(log n)','O(1)','O(n²)'], ans:2,
+    exp:'Only two variables (prev, curr) are maintained — no array, no memo object, no recursion stack. Regardless of n, we always use a constant amount of memory → <strong>O(1) space</strong>. This is the most memory-efficient Fibonacci implementation.' },
+
+  // ── 59
+  { tags:['time','hard'], text:'Time complexity of finding the longest increasing subsequence using DP + binary search?',
+    code:
+'<span class="kw">function</span> <span class="fn">lis</span>(nums) {\n'+
+'  <span class="kw">const</span> tails = [];\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> x <span class="kw">of</span> nums) {\n'+
+'    <span class="kw">let</span> lo = <span class="num">0</span>, hi = tails.length;\n'+
+'    <span class="kw">while</span> (lo < hi) { <span class="cm">// binary search</span>\n'+
+'      <span class="kw">const</span> mid = (lo+hi)>>1;\n'+
+'      <span class="kw">if</span> (tails[mid] < x) lo = mid+<span class="num">1</span>; <span class="kw">else</span> hi = mid;\n'+
+'    }\n'+
+'    tails[lo] = x;\n'+
+'  }\n'+
+'  <span class="kw">return</span> tails.length;\n'+
+'}',
+    opts:['O(n²)','O(n log n)','O(n)','O(2ⁿ)'], ans:1,
+    exp:'For each of n elements, we do a binary search over the tails array (at most n elements) → O(log n) per element. Total: <strong>O(n log n)</strong>. The naive DP approach is O(n²). This optimization using patience sort is one of the more elegant algorithm improvements.' },
+
+  // ── 60
+  { tags:['both','hard'], text:'Time AND space for this divide-and-conquer closest pair of points?',
+    code:
+'<span class="cm">// n points in 2D plane</span>\n'+
+'<span class="cm">// 1. Sort by x-coord: O(n log n)</span>\n'+
+'<span class="cm">// 2. Recursively solve left and right halves</span>\n'+
+'<span class="cm">// 3. Check strip of width 2δ: O(n) per level</span>\n'+
+'<span class="cm">// T(n) = 2T(n/2) + O(n) → Master Theorem</span>',
+    opts:['Time O(n²), Space O(log n)','Time O(n log n), Space O(n)','Time O(n log n), Space O(log n)','Time O(n log² n), Space O(n)'], ans:1,
+    exp:'By Master Theorem: T(n) = 2T(n/2) + O(n) → O(n log n) — same recurrence as merge sort. <strong>Time O(n log n)</strong>. Space: the recursion has log n levels, and the strip checking at each level needs O(n) auxiliary → <strong>Space O(n)</strong>. Recursive call stack is O(log n).' },
+
+  // ── 61
+  { tags:['time','easy'], text:'What is the worst-case time complexity of insertion sort?',
+    code:
+'<span class="kw">function</span> <span class="fn">insertionSort</span>(arr) {\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i < arr.length; i++) {\n'+
+'    <span class="kw">let</span> key = arr[i], j = i - <span class="num">1</span>;\n'+
+'    <span class="kw">while</span> (j >= <span class="num">0</span> && arr[j] > key) {\n'+
+'      arr[j+<span class="num">1</span>] = arr[j];\n'+
+'      j--;\n'+
+'    }\n'+
+'    arr[j+<span class="num">1</span>] = key;\n'+
+'  }\n'+
+'  <span class="kw">return</span> arr;\n'+
+'}',
+    opts:['O(n) best, O(n²) worst','O(n log n) always','O(n²) always','O(n) always'], ans:0,
+    exp:'Best case (already sorted): inner while loop never runs → <strong>O(n)</strong>. Worst case (reverse sorted): for each element, shift all previous elements → 1+2+...+(n-1) = <strong>O(n²)</strong>. This is why insertion sort is good for nearly-sorted data but slow for random data.' },
+
+  // ── 62
+  { tags:['both','hard'], text:'Time AND space for Kadane\'s maximum subarray algorithm:',
+    code:
+'<span class="kw">function</span> <span class="fn">maxSubarray</span>(nums) {\n'+
+'  <span class="kw">let</span> maxSum = nums[<span class="num">0</span>], curr = nums[<span class="num">0</span>];\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i < nums.length; i++) {\n'+
+'    curr = Math.max(nums[i], curr + nums[i]);\n'+
+'    maxSum = Math.max(maxSum, curr);\n'+
+'  }\n'+
+'  <span class="kw">return</span> maxSum;\n'+
+'}',
+    opts:['Time O(n²), Space O(n)','Time O(n), Space O(n)','Time O(n log n), Space O(1)','Time O(n), Space O(1)'], ans:3,
+    exp:'Single pass through the array → <strong>Time O(n)</strong>. Only two variables (curr, maxSum) are maintained regardless of input size → <strong>Space O(1)</strong>. Kadane\'s is optimal: O(n) time is the minimum (you must read every element) and O(1) space is perfect.' },
+
+  // ── 63
+  { tags:['time','hard'], text:'Time complexity of the fast power (exponentiation by squaring) algorithm?',
+    code:
+'<span class="kw">function</span> <span class="fn">fastPow</span>(base, exp) {\n'+
+'  <span class="kw">if</span> (exp === <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;\n'+
+'  <span class="kw">if</span> (exp % <span class="num">2</span> === <span class="num">0</span>)\n'+
+'    <span class="kw">return</span> <span class="fn">fastPow</span>(base * base, exp / <span class="num">2</span>);\n'+
+'  <span class="kw">return</span> base * <span class="fn">fastPow</span>(base, exp - <span class="num">1</span>);\n'+
+'}',
+    opts:['O(exp)','O(√exp)','O(log exp)','O(exp log exp)'], ans:2,
+    exp:'Each recursive call either halves exp (even) or decrements by 1 then halves (odd). The depth is at most 2 × log₂(exp) levels. Each level does O(1) work → <strong>O(log exp)</strong>. Compare to naive: O(exp). For exp=2³²≈4 billion, fast power needs ~64 steps; naive needs 4 billion.' },
+
+  // ── 64
+  { tags:['space','med'], text:'Space complexity of radix sort on n integers with d digits, base b?',
+    code:
+'<span class="cm">// Process d digit positions</span>\n'+
+'<span class="cm">// Each pass uses counting sort with b buckets</span>\n'+
+'<span class="cm">// Stable sort required at each pass</span>\n'+
+'<span class="cm">// Typical: base b=10, d=10 (32-bit int)</span>',
+    opts:['O(n)','O(b + n)','O(d × (b + n))','O(n × d)'], ans:1,
+    exp:'At each of the d passes, we allocate a count array of size b → O(b), and a temporary output array of size n → O(n). Since we reuse these per pass (not all at once), the space at any one time is <strong>O(b + n)</strong>. Total space across all passes is still O(b+n) since they\'re reused.' },
+
+  // ── 65
+  { tags:['time','med'], text:'Time complexity of finding the kth largest element using a min-heap?',
+    code:
+'<span class="kw">function</span> <span class="fn">kthLargest</span>(nums, k) {\n'+
+'  <span class="kw">const</span> heap = <span class="kw">new</span> MinHeap();\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> n <span class="kw">of</span> nums) {\n'+
+'    heap.insert(n);\n'+
+'    <span class="kw">if</span> (heap.size() > k) heap.extractMin();\n'+
+'  }\n'+
+'  <span class="kw">return</span> heap.min();\n'+
+'}',
+    opts:['O(n)','O(k log k)','O(n log k)','O(n log n)'], ans:2,
+    exp:'For each of n elements: insert into heap O(log k), possibly extract-min O(log k). The heap never exceeds k elements. Total: n × O(log k) = <strong>O(n log k)</strong>. Better than sorting (O(n log n)) when k << n. For k=1 (maximum), it degenerates to O(n) effectively.' },
+
+  // ── 66
+  { tags:['both','easy'], text:'Time AND space for checking if a binary tree is symmetric:',
+    code:
+'<span class="kw">function</span> <span class="fn">isSymmetric</span>(root) {\n'+
+'  <span class="kw">function</span> <span class="fn">mirror</span>(left, right) {\n'+
+'    <span class="kw">if</span> (!left && !right) <span class="kw">return</span> <span class="kw">true</span>;\n'+
+'    <span class="kw">if</span> (!left || !right) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'    <span class="kw">return</span> left.val === right.val\n'+
+'      && <span class="fn">mirror</span>(left.left, right.right)\n'+
+'      && <span class="fn">mirror</span>(left.right, right.left);\n'+
+'  }\n'+
+'  <span class="kw">return</span> <span class="fn">mirror</span>(root.left, root.right);\n'+
+'}',
+    opts:['Time O(n), Space O(n)','Time O(n log n), Space O(log n)','Time O(n), Space O(log n)','Time O(n²), Space O(n)'], ans:0,
+    exp:'Every node is visited exactly once → <strong>Time O(n)</strong>. The call stack depth equals the height: O(log n) for balanced, O(n) for skewed tree. Worst case is <strong>Space O(n)</strong>. If you know the tree is always balanced, you could say O(log n) space, but general case is O(n).' },
+
+  // ── 67
+  { tags:['time','hard'], text:'Time complexity of Tarjan\'s strongly connected components algorithm?',
+    code:
+'<span class="cm">// V vertices, E edges</span>\n'+
+'<span class="cm">// Each vertex gets a discovery time and low-link value</span>\n'+
+'<span class="cm">// Uses a stack to track the current path</span>\n'+
+'<span class="cm">// Each vertex and edge is processed exactly once</span>',
+    opts:['O(V²)','O(V × E)','O(V + E)','O(E log V)'], ans:2,
+    exp:'Tarjan\'s is a single DFS pass. Each vertex is pushed/popped from the stack once, and each edge is examined once during the DFS. Total: <strong>O(V + E)</strong>. It finds all SCCs in the same asymptotic time as a regular DFS — one of the most efficient algorithms for this problem.' },
+
+  // ── 68
+  { tags:['space','easy'], text:'Space complexity of this iterative binary search:',
+    code:
+'<span class="kw">function</span> <span class="fn">bSearch</span>(arr, target) {\n'+
+'  <span class="kw">let</span> lo = <span class="num">0</span>, hi = arr.length - <span class="num">1</span>;\n'+
+'  <span class="kw">while</span> (lo <= hi) {\n'+
+'    <span class="kw">const</span> mid = (lo + hi) >>> <span class="num">1</span>;\n'+
+'    <span class="kw">if</span> (arr[mid] === target) <span class="kw">return</span> mid;\n'+
+'    <span class="kw">else if</span> (arr[mid] < target) lo = mid + <span class="num">1</span>;\n'+
+'    <span class="kw">else</span> hi = mid - <span class="num">1</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> -<span class="num">1</span>;\n'+
+'}',
+    opts:['O(log n)','O(n)','O(1)','O(n log n)'], ans:2,
+    exp:'Three variables (lo, hi, mid) are used, regardless of input size. No auxiliary arrays, no recursion stack. <strong>O(1) space</strong>. Note: the recursive version of binary search would use O(log n) space due to the call stack, even though the algorithm logic is identical.' },
+
+  // ── 69
+  { tags:['time','hard'], text:'Time complexity of this string hashing for anagram detection?',
+    code:
+'<span class="kw">function</span> <span class="fn">groupAnagrams</span>(words) {\n'+
+'  <span class="kw">const</span> map = <span class="kw">new</span> Map();\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> w <span class="kw">of</span> words) {\n'+
+'    <span class="kw">const</span> key = w.split(<span class="st">""</span>).sort().join(<span class="st">""</span>);\n'+
+'    <span class="kw">if</span> (!map.has(key)) map.set(key, []);\n'+
+'    map.get(key).push(w);\n'+
+'  }\n'+
+'  <span class="kw">return</span> [...map.values()];\n'+
+'}',
+    opts:['O(n × L)','O(n × L log L)','O(n² × L)','O(n log n)'], ans:1,
+    exp:'For each of n words: sort its characters (O(L log L) where L = word length), then hash map operations (O(L) per key). Per word: O(L log L). Total: <strong>O(n × L log L)</strong>. An alternative using character frequency arrays achieves O(n × L) by avoiding the sort.' },
+
+  // ── 70
+  { tags:['both','hard'], text:'Time AND space for this 0/1 knapsack DP?',
+    code:
+'<span class="kw">function</span> <span class="fn">knapsack</span>(weights, values, capacity) {\n'+
+'  <span class="kw">const</span> n = weights.length;\n'+
+'  <span class="kw">const</span> dp = Array.from({length:n+<span class="num">1</span>},\n'+
+'    ()=><span class="kw">new</span> Array(capacity+<span class="num">1</span>).fill(<span class="num">0</span>));\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i <= n; i++)\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> w = <span class="num">0</span>; w <= capacity; w++)\n'+
+'      dp[i][w] = weights[i-<span class="num">1</span>] > w ? dp[i-<span class="num">1</span>][w]\n'+
+'        : Math.max(dp[i-<span class="num">1</span>][w],\n'+
+'            dp[i-<span class="num">1</span>][w-weights[i-<span class="num">1</span>]]+values[i-<span class="num">1</span>]);\n'+
+'  <span class="kw">return</span> dp[n][capacity];\n'+
+'}',
+    opts:['Time O(n×W), Space O(n×W)','Time O(n²), Space O(n)','Time O(n×W), Space O(W)','Time O(2ⁿ), Space O(n×W)'], ans:0,
+    exp:'Outer loop: n items. Inner loop: W+1 weights. Each cell: O(1). Total: <strong>Time O(n×W)</strong>. The 2D dp table stores (n+1)×(W+1) values → <strong>Space O(n×W)</strong>. Note: space can be optimized to O(W) by using a 1D rolling array (process right to left), but the shown code is O(n×W).' },
+
+  // ── 71
+  { tags:['time','med'], text:'Time complexity of this stack-based approach for next greater element?',
+    code:
+'<span class="kw">function</span> <span class="fn">nextGreater</span>(arr) {\n'+
+'  <span class="kw">const</span> result = <span class="kw">new</span> Array(arr.length).fill(-<span class="num">1</span>);\n'+
+'  <span class="kw">const</span> stack = []; <span class="cm">// monotonic stack</span>\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < arr.length; i++) {\n'+
+'    <span class="kw">while</span> (stack.length && arr[stack.at(-<span class="num">1</span>)] < arr[i]) {\n'+
+'      result[stack.pop()] = arr[i];\n'+
+'    }\n'+
+'    stack.push(i);\n'+
+'  }\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n²)','O(n log n)','O(n)','O(n²) worst case'], ans:2,
+    exp:'Although there\'s a while loop inside the for loop, each element is pushed and popped at most once. Total push operations: n. Total pop operations: at most n. Combined: <strong>O(n)</strong> amortized. This is the key insight of the monotonic stack — inner loop doesn\'t cause O(n²).' },
+
+  // ── 72
+  { tags:['space','hard'], text:'Space complexity of printing all paths of a binary tree to a string?',
+    code:
+'<span class="kw">function</span> <span class="fn">treePaths</span>(root) {\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  <span class="kw">function</span> <span class="fn">dfs</span>(node, path) {\n'+
+'    <span class="kw">if</span> (!node) <span class="kw">return</span>;\n'+
+'    path += (path ? <span class="st">"->"</span> : <span class="st">""</span>) + node.val;\n'+
+'    <span class="kw">if</span> (!node.left && !node.right) result.push(path);\n'+
+'    <span class="fn">dfs</span>(node.left, path);\n'+
+'    <span class="fn">dfs</span>(node.right, path);\n'+
+'  }\n'+
+'  <span class="fn">dfs</span>(root, <span class="st">""</span>);\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(n)','O(n log n)','O(n²)','O(n × h)'], ans:3,
+    exp:'The result array stores one string per leaf. In a balanced tree with n/2 leaves, each path string has length O(h) = O(log n). Total output: O(n/2 × log n) = O(n log n). For a skewed tree: O(n) leaves but path strings are O(n) each → O(n²). General answer: <strong>O(n × h)</strong>.' },
+
+  // ── 73
+  { tags:['time','easy'], text:'Time complexity of checking if two strings are anagrams using sorting?',
+    code:
+'<span class="kw">function</span> <span class="fn">isAnagram</span>(s, t) {\n'+
+'  <span class="kw">if</span> (s.length !== t.length) <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'  <span class="kw">return</span> s.split(<span class="st">""</span>).sort().join(<span class="st">""</span>) ===\n'+
+'         t.split(<span class="st">""</span>).sort().join(<span class="st">""</span>);\n'+
+'}',
+    opts:['O(n)','O(n log n)','O(n²)','O(1)'], ans:1,
+    exp:'Sorting a string of length n takes O(n log n). We sort both strings, so 2 × O(n log n) = <strong>O(n log n)</strong>. The string comparison afterwards is O(n), which is dominated. Alternative: use character frequency count for O(n) time and O(1) space (for fixed alphabet).' },
+
+  // ── 74
+  { tags:['both','med'], text:'Time AND space for finding all valid IP addresses from a string of digits?',
+    code:
+'<span class="cm">// Input: "25525511135"</span>\n'+
+'<span class="cm">// Output: ["255.255.11.135", "255.255.111.35"]</span>\n'+
+'<span class="cm">// Backtracking: try all segment lengths 1-3</span>\n'+
+'<span class="cm">// At most 3^4 = 81 combinations to check</span>\n'+
+'<span class="cm">// Input string length is bounded by ~12 digits</span>',
+    opts:['Time O(n³), Space O(n)','Time O(1), Space O(1)','Time O(3⁴), Space O(n)','Time O(n!), Space O(n)'], ans:1,
+    exp:'Since valid IP segments are 1-3 digits, and there are exactly 4 segments, there are at most 3⁴ = 81 possible placements to try. The input length is bounded by ~12 (max "255.255.255.255"). All constants → <strong>Time O(1) and Space O(1)</strong> in Big O terms (the problem has a fixed bounded size).' },
+
+  // ── 75
+  { tags:['time','hard'], text:'Time complexity of this O(n) Dutch National Flag algorithm?',
+    code:
+'<span class="kw">function</span> <span class="fn">sortColors</span>(nums) {\n'+
+'  <span class="kw">let</span> lo = <span class="num">0</span>, mid = <span class="num">0</span>, hi = nums.length - <span class="num">1</span>;\n'+
+'  <span class="kw">while</span> (mid <= hi) {\n'+
+'    <span class="kw">if</span>      (nums[mid] === <span class="num">0</span>) [nums[lo++], nums[mid++]] = [nums[mid], nums[lo]];\n'+
+'    <span class="kw">else if</span> (nums[mid] === <span class="num">2</span>) [nums[mid], nums[hi--]] = [nums[hi], nums[mid]];\n'+
+'    <span class="kw">else</span>                      mid++;\n'+
+'  }\n'+
+'}',
+    opts:['O(n log n)','O(n²)','O(n)','O(1)'], ans:2,
+    exp:'Three pointers (lo, mid, hi) together span the array exactly once. The mid pointer only moves forward (or hi moves backward). Each element is touched at most a constant number of times → <strong>O(n)</strong>. This beats comparison-based sorting (O(n log n)) because we exploit the fact that there are only 3 distinct values.' },
+
+  // ── 76
+  { tags:['both','hard'], text:'Time AND space for this LRU Cache implementation?',
+    code:
+'<span class="cm">// LRU Cache with capacity k</span>\n'+
+'<span class="cm">// Uses HashMap + Doubly Linked List</span>\n'+
+'<span class="cm">// HashMap: key → node pointer</span>\n'+
+'<span class="cm">// DLL: nodes in LRU order</span>\n'+
+'<span class="kw">get</span>(key);  <span class="cm">// O(?)</span>\n'+
+'<span class="kw">put</span>(key, val); <span class="cm">// O(?)</span>',
+    opts:['get O(1), put O(1), Space O(k)','get O(log k), put O(log k), Space O(k)','get O(1), put O(k), Space O(k)','get O(n), put O(1), Space O(n)'], ans:0,
+    exp:'The HashMap gives O(1) lookup; the DLL gives O(1) move-to-front (given a node pointer from the map). Both get and put are <strong>O(1)</strong>. The cache holds at most k entries (map + DLL nodes) → <strong>Space O(k)</strong>. This is why LRU is the gold standard cache eviction policy.' },
+
+  // ── 77
+  { tags:['time','easy'], text:'Time complexity of breadth-first search on a binary tree?',
+    code:
+'<span class="kw">function</span> <span class="fn">bfs</span>(root) {\n'+
+'  <span class="kw">if</span> (!root) <span class="kw">return</span>;\n'+
+'  <span class="kw">const</span> queue = [root];\n'+
+'  <span class="kw">while</span> (queue.length) {\n'+
+'    <span class="kw">const</span> node = queue.shift();\n'+
+'    <span class="kw">if</span> (node.left)  queue.push(node.left);\n'+
+'    <span class="kw">if</span> (node.right) queue.push(node.right);\n'+
+'  }\n'+
+'}',
+    opts:['O(log n)','O(n²)','O(n log n)','O(n)'], ans:3,
+    exp:'Every node is added to the queue once and removed once. Each dequeue does O(1) work (aside from the shift which for a proper queue is O(1)). Total: <strong>O(n)</strong>. Note: using array.shift() in JS is actually O(n) per call — use a proper queue or deque for true O(n) BFS.' },
+
+  // ── 78
+  { tags:['space','med'], text:'Space complexity of the recursive Tower of Hanoi?',
+    code:
+'<span class="kw">function</span> <span class="fn">hanoi</span>(n, from, to, aux) {\n'+
+'  <span class="kw">if</span> (n === <span class="num">0</span>) <span class="kw">return</span>;\n'+
+'  <span class="fn">hanoi</span>(n-<span class="num">1</span>, from, aux, to);\n'+
+'  console.log(<span class="st">`Move disk ${n}: ${from} → ${to}`</span>);\n'+
+'  <span class="fn">hanoi</span>(n-<span class="num">1</span>, aux, to, from);\n'+
+'}',
+    opts:['O(2ⁿ)','O(n)','O(n²)','O(log n)'], ans:1,
+    exp:'Even though hanoi(n) makes 2ⁿ-1 total moves (Time O(2ⁿ)), the call stack depth is only n deep. Each recursive call goes one level deeper until n=0, and only ONE branch is active at a time. Max simultaneous stack frames = n → <strong>Space O(n)</strong>.' },
+
+  // ── 79
+  { tags:['time','hard'], text:'What is the time complexity of Huffman encoding construction?',
+    code:
+'<span class="cm">// 1. Build frequency table: O(n)</span>\n'+
+'<span class="cm">// 2. Insert all unique chars into min-heap: O(k log k)</span>\n'+
+'<span class="cm">// 3. Merge two min nodes k-1 times: O(k log k)</span>\n'+
+'<span class="cm">// 4. Traverse tree to assign codes: O(k)</span>\n'+
+'<span class="cm">// n = text length, k = unique characters</span>',
+    opts:['O(n)','O(n log n)','O(n + k log k)','O(k²)'], ans:2,
+    exp:'Frequency counting: O(n). Building heap + k-1 merges (each O(log k)): O(k log k). Code assignment DFS: O(k). Total: <strong>O(n + k log k)</strong>. Since k ≤ 256 for ASCII (fixed), the k log k term is O(1) in practice, making the bottleneck O(n) for text processing.' },
+
+  // ── 80
+  { tags:['both','med'], text:'Time AND space for this word frequency counter using a trie?',
+    code:
+'<span class="cm">// Instead of HashMap, use Trie</span>\n'+
+'<span class="cm">// Insert n words of average length L</span>\n'+
+'<span class="cm">// Each insertion: walk/create L nodes</span>\n'+
+'<span class="cm">// Count stored at terminal node</span>',
+    opts:['Time O(n), Space O(n)','Time O(n × L), Space O(n × L)','Time O(n log n), Space O(n)','Time O(n × L²), Space O(n × L)'], ans:1,
+    exp:'Each of n words takes O(L) to insert (traverse/create L nodes). Total: <strong>Time O(n × L)</strong>. Worst case (no shared prefixes), each word creates L nodes: <strong>Space O(n × L)</strong>. Compare to HashMap: O(n×L) time (hashing each word), O(n×L) space (storing strings) — similar, but Trie enables prefix search.' },
+
+  // ── 81
+  { tags:['time','easy'], text:'Time complexity of computing GCD using Euclid\'s algorithm?',
+    code:
+'<span class="kw">function</span> <span class="fn">gcd</span>(a, b) {\n'+
+'  <span class="kw">while</span> (b !== <span class="num">0</span>) {\n'+
+'    <span class="kw">let</span> t = b;\n'+
+'    b = a % b;\n'+
+'    a = t;\n'+
+'  }\n'+
+'  <span class="kw">return</span> a;\n'+
+'}',
+    opts:['O(a + b)','O(min(a,b))','O(log(min(a,b)))','O(√(a×b))'], ans:2,
+    exp:'Each iteration replaces (a,b) with (b, a mod b). The value of b decreases by at least half every two steps (can be proven via the Fibonacci-worst-case argument). The loop runs at most 2×log(min(a,b)) times → <strong>O(log(min(a,b)))</strong>. For a=10⁹, b=10⁹: ~60 steps.' },
+
+  // ── 82
+  { tags:['space','hard'], text:'Space complexity of this iterative post-order traversal using two stacks?',
+    code:
+'<span class="kw">function</span> <span class="fn">postOrder</span>(root) {\n'+
+'  <span class="kw">const</span> s1 = [root], s2 = [];\n'+
+'  <span class="kw">while</span> (s1.length) {\n'+
+'    <span class="kw">const</span> node = s1.pop();\n'+
+'    s2.push(node);\n'+
+'    <span class="kw">if</span> (node.left)  s1.push(node.left);\n'+
+'    <span class="kw">if</span> (node.right) s1.push(node.right);\n'+
+'  }\n'+
+'  <span class="kw">return</span> s2.reverse();\n'+
+'}',
+    opts:['O(log n)','O(n)','O(2n) = O(n)','O(h)'], ans:1,
+    exp:'s1 holds at most O(n) nodes (wide levels of the tree), and s2 accumulates all n nodes by the end. Both stacks together hold at most O(n) nodes. <strong>O(n) space</strong>. The two-stack approach trades the implicit recursion stack for an explicit one, but the worst-case space is the same.' },
+
+  // ── 83
+  { tags:['time','hard'], text:'Time complexity of this Z-algorithm for pattern matching?',
+    code:
+'<span class="cm">// Z[i] = length of longest substring starting at i</span>\n'+
+'<span class="cm">// that is also a prefix of the string</span>\n'+
+'<span class="cm">// Build for "pattern#text" (length n+m+1)</span>\n'+
+'<span class="cm">// Z-box optimization: never revisit characters</span>\n'+
+'<span class="cm">// Each character processed at most twice</span>',
+    opts:['O(n × m)','O(n + m)','O(n log m)','O((n+m)²)'], ans:1,
+    exp:'The Z-algorithm uses a "Z-box" optimization: if a character was already matched, we skip it. Each character in the combined string "pattern#text" (length n+m+1) is examined at most a constant number of times → <strong>O(n + m)</strong>. Same asymptotic as KMP but often simpler to implement.' },
+
+  // ── 84
+  { tags:['both','easy'], text:'Time AND space for this hash set duplicate detection?',
+    code:
+'<span class="kw">function</span> <span class="fn">containsDuplicate</span>(nums) {\n'+
+'  <span class="kw">const</span> seen = <span class="kw">new</span> Set();\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> n <span class="kw">of</span> nums) {\n'+
+'    <span class="kw">if</span> (seen.has(n)) <span class="kw">return</span> <span class="kw">true</span>;\n'+
+'    seen.add(n);\n'+
+'  }\n'+
+'  <span class="kw">return</span> <span class="kw">false</span>;\n'+
+'}',
+    opts:['Time O(n²), Space O(1)','Time O(n), Space O(n)','Time O(n log n), Space O(1)','Time O(n), Space O(1)'], ans:1,
+    exp:'Single loop with O(1) Set operations → <strong>Time O(n)</strong>. The Set can grow to hold all n elements in the worst case (no duplicates) → <strong>Space O(n)</strong>. This is the hash set trade-off: O(n) extra memory for O(n) faster detection vs O(n²) brute force with O(1) space.' },
+
+  // ── 85
+  { tags:['time','med'], text:'Time complexity of this monotonic decreasing stack for largest rectangle in histogram?',
+    code:
+'<span class="kw">function</span> <span class="fn">largestRect</span>(heights) {\n'+
+'  <span class="kw">const</span> stack = [];\n'+
+'  <span class="kw">let</span> maxArea = <span class="num">0</span>;\n'+
+'  heights.push(<span class="num">0</span>);\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < heights.length; i++) {\n'+
+'    <span class="kw">while</span> (stack.length && heights[stack.at(-<span class="num">1</span>)] > heights[i]) {\n'+
+'      <span class="kw">const</span> h = heights[stack.pop()];\n'+
+'      <span class="kw">const</span> w = stack.length ? i - stack.at(-<span class="num">1</span>) - <span class="num">1</span> : i;\n'+
+'      maxArea = Math.max(maxArea, h * w);\n'+
+'    }\n'+
+'    stack.push(i);\n'+
+'  }\n'+
+'  <span class="kw">return</span> maxArea;\n'+
+'}',
+    opts:['O(n²)','O(n log n)','O(n)','O(n³)'], ans:2,
+    exp:'Each bar index is pushed onto the stack exactly once and popped at most once. Total operations: 2n push/pops = <strong>O(n)</strong>. The inner while loop is not O(n) per outer iteration — it\'s amortized O(1) per element. This is the monotonic stack pattern: apparent O(n²) that is actually O(n).' },
+
+  // ── 86
+  { tags:['space','med'], text:'Space complexity of this recursive combination generator (choose k from n)?',
+    code:
+'<span class="kw">function</span> <span class="fn">combine</span>(n, k) {\n'+
+'  <span class="kw">const</span> result = [];\n'+
+'  <span class="kw">function</span> <span class="fn">bt</span>(start, current) {\n'+
+'    <span class="kw">if</span> (current.length === k) {\n'+
+'      result.push([...current]); <span class="kw">return</span>;\n'+
+'    }\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> i = start; i <= n; i++) {\n'+
+'      current.push(i); <span class="fn">bt</span>(i+<span class="num">1</span>, current); current.pop();\n'+
+'    }\n'+
+'  }\n'+
+'  <span class="fn">bt</span>(<span class="num">1</span>, []);\n'+
+'  <span class="kw">return</span> result;\n'+
+'}',
+    opts:['O(k)','O(n × k)','O(C(n,k) × k)','O(n!)'], ans:2,
+    exp:'The result array stores C(n,k) combinations, each of length k → <strong>O(C(n,k) × k) space</strong> for the output. The recursion stack depth is at most k (we pick k elements). The current array holds at most k elements. The output dominates: C(n,k) can be enormous (C(20,10) = 184,756).' },
+
+  // ── 87
+  { tags:['time','hard'], text:'Time complexity of the Aho-Corasick algorithm for multi-pattern matching (text n, k patterns of total length m)?',
+    code:
+'<span class="cm">// Phase 1: Build trie of k patterns: O(m)</span>\n'+
+'<span class="cm">// Phase 2: Build failure links (BFS): O(m × alphabet)</span>\n'+
+'<span class="cm">// Phase 3: Scan text using automaton: O(n)</span>\n'+
+'<span class="cm">// Total patterns length: m</span>\n'+
+'<span class="cm">// Alphabet size: σ (e.g. 26 for lowercase)</span>',
+    opts:['O(n × m)','O(m + n)','O(m × σ + n)','O(n × k)'], ans:2,
+    exp:'Build trie: O(m). Build failure links via BFS: each of m nodes processes σ transitions → O(m × σ). Text scan: O(n) with the automaton. Total: <strong>O(m × σ + n)</strong>. For fixed alphabet σ=26, this simplifies to O(m + n). Compare to running k KMPs: O(n×k + m) — Aho-Corasick wins for many patterns.' },
+
+  // ── 88
+  { tags:['both','easy'], text:'Time AND space for this function computing the sum of digits?',
+    code:
+'<span class="kw">function</span> <span class="fn">digitSum</span>(n) {\n'+
+'  <span class="kw">let</span> sum = <span class="num">0</span>;\n'+
+'  <span class="kw">while</span> (n > <span class="num">0</span>) {\n'+
+'    sum += n % <span class="num">10</span>;\n'+
+'    n = Math.floor(n / <span class="num">10</span>);\n'+
+'  }\n'+
+'  <span class="kw">return</span> sum;\n'+
+'}',
+    opts:['Time O(n), Space O(n)','Time O(log n), Space O(1)','Time O(√n), Space O(1)','Time O(1), Space O(1)'], ans:1,
+    exp:'The number of digits in n is ⌊log₁₀(n)⌋ + 1, so the loop runs O(log n) times. <strong>Time O(log n)</strong>. Only the variable <code>sum</code> is used → <strong>Space O(1)</strong>. Note: if n is given as a string, it\'s O(d) where d is the number of digits, which is the same as O(log n).' },
+
+  // ── 89
+  { tags:['time','hard'], text:'Time complexity of this Fenwick tree (BIT) point update and range query?',
+    code:
+'<span class="kw">function</span> <span class="fn">update</span>(bit, i, delta) {\n'+
+'  <span class="kw">for</span> (; i < bit.length; i += i & (-i))\n'+
+'    bit[i] += delta; <span class="cm">// move to parent</span>\n'+
+'}\n'+
+'<span class="kw">function</span> <span class="fn">query</span>(bit, i) {\n'+
+'  <span class="kw">let</span> s = <span class="num">0</span>;\n'+
+'  <span class="kw">for</span> (; i > <span class="num">0</span>; i -= i & (-i))\n'+
+'    s += bit[i]; <span class="cm">// move to next range</span>\n'+
+'  <span class="kw">return</span> s;\n'+
+'}',
+    opts:['Both O(n)','Both O(log n)','Update O(1), Query O(log n)','Both O(√n)'], ans:1,
+    exp:'The <code>i += i & (-i)</code> trick moves up the BIT tree by clearing/setting the lowest set bit. Each update touches at most O(log n) nodes. Same for query. Both operations: <strong>O(log n)</strong>. This makes BIT ideal for dynamic prefix sum queries — O(log n) update and query vs O(1)/O(n) for a static prefix array.' },
+
+  // ── 90
+  { tags:['both','hard'], text:'Time AND space for this Longest Common Substring DP (space-optimized)?',
+    code:
+'<span class="kw">function</span> <span class="fn">lcSubstr</span>(s1, s2) {\n'+
+'  <span class="kw">const</span> m = s1.length, n = s2.length;\n'+
+'  <span class="kw">let</span> dp = <span class="kw">new</span> Array(n+<span class="num">1</span>).fill(<span class="num">0</span>), maxLen = <span class="num">0</span>;\n'+
+'  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i <= m; i++) {\n'+
+'    <span class="kw">const</span> newDp = <span class="kw">new</span> Array(n+<span class="num">1</span>).fill(<span class="num">0</span>);\n'+
+'    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">1</span>; j <= n; j++) {\n'+
+'      <span class="kw">if</span> (s1[i-<span class="num">1</span>] === s2[j-<span class="num">1</span>])\n'+
+'        newDp[j] = dp[j-<span class="num">1</span>] + <span class="num">1</span>;\n'+
+'      maxLen = Math.max(maxLen, newDp[j]);\n'+
+'    }\n'+
+'    dp = newDp;\n'+
+'  }\n'+
+'  <span class="kw">return</span> maxLen;\n'+
+'}',
+    opts:['Time O(m×n), Space O(m×n)','Time O(m×n), Space O(n)','Time O(m+n), Space O(n)','Time O(m×n), Space O(min(m,n))'], ans:1,
+    exp:'Nested loops: m × n iterations → <strong>Time O(m×n)</strong>. Only two 1D arrays of size n+1 are live at any time (current row and previous row) → <strong>Space O(n)</strong>. The space is optimized from the naive O(m×n) 2D table. Using min(m,n) as n would make it O(min(m,n)).' },
+
+  // ── 91
+  { tags:['time','med'], text:'Time complexity of converting a number to binary (string representation)?',
+    code:
+'<span class="kw">function</span> <span class="fn">toBinary</span>(n) {\n'+
+'  <span class="kw">let</span> result = <span class="st">""</span>;\n'+
+'  <span class="kw">while</span> (n > <span class="num">0</span>) {\n'+
+'    result = (n % <span class="num">2</span>) + result;\n'+
+'    n = Math.floor(n / <span class="num">2</span>);\n'+
+'  }\n'+
+'  <span class="kw">return</span> result || <span class="st">"0"</span>;\n'+
+'}',
+    opts:['O(n)','O(√n)','O(log n)','O(n log n)'], ans:2,
+    exp:'We divide n by 2 each iteration. After k steps, n becomes n/2ᵏ. We stop when n < 1, so k = log₂(n). Loop runs O(log n) times → <strong>O(log n)</strong>. The number of binary digits of n is exactly ⌊log₂(n)⌋ + 1, which is what we\'re producing.' },
+
+  // ── 92
+  { tags:['both','hard'], text:'Time AND space for this iterative segment tree range query?',
+    code:
+'<span class="kw">function</span> <span class="fn">query</span>(tree, l, r) {\n'+
+'  <span class="kw">const</span> n = tree.length / <span class="num">2</span>;\n'+
+'  l += n; r += n + <span class="num">1</span>;\n'+
+'  <span class="kw">let</span> sum = <span class="num">0</span>;\n'+
+'  <span class="kw">while</span> (l < r) {\n'+
+'    <span class="kw">if</span> (l & <span class="num">1</span>) sum += tree[l++];\n'+
+'    <span class="kw">if</span> (r & <span class="num">1</span>) sum += tree[--r];\n'+
+'    l >>= <span class="num">1</span>; r >>= <span class="num">1</span>;\n'+
+'  }\n'+
+'  <span class="kw">return</span> sum;\n'+
+'}',
+    opts:['Time O(n), Space O(n)','Time O(log n), Space O(1)','Time O(√n), Space O(1)','Time O(log² n), Space O(log n)'], ans:1,
+    exp:'Each iteration halves the range [l,r] by moving up one tree level. The tree has log n levels, so at most 2 log n additions → <strong>Time O(log n)</strong>. The query uses only a constant number of variables (l, r, sum) → <strong>Space O(1)</strong> auxiliary. The tree itself is O(n) but that\'s the input.' },
+
+  // ── 93
+  { tags:['time','easy'], text:'Time complexity of looking up height of a balanced BST?',
+    code:
+'<span class="kw">function</span> <span class="fn">height</span>(root) {\n'+
+'  <span class="kw">if</span> (!root) <span class="kw">return</span> <span class="num">0</span>;\n'+
+'  <span class="kw">return</span> <span class="num">1</span> + Math.max(\n'+
+'    <span class="fn">height</span>(root.left),\n'+
+'    <span class="fn">height</span>(root.right)\n'+
+'  );\n'+
+'}',
+    opts:['O(log n)','O(n log n)','O(n)','O(h)'], ans:2,
+    exp:'Even for a balanced BST, this function visits every single node exactly once. <strong>O(n)</strong>. You can\'t compute height faster than O(n) unless you store the height in each node as metadata (then it\'s O(1) to read). O(h) = O(log n) would only apply to operations that stop at the root.' },
+
+  // ── 94
+  { tags:['space','hard'], text:'Space complexity of storing a complete binary tree of n nodes as an array?',
+    code:
+'<span class="cm">// Complete binary tree stored as array</span>\n'+
+'<span class="cm">// Root at index 1</span>\n'+
+'<span class="cm">// Left child of i: 2i</span>\n'+
+'<span class="cm">// Right child of i: 2i+1</span>\n'+
+'<span class="cm">// Parent of i: Math.floor(i/2)</span>\n'+
+'<span class="kw">const</span> tree = <span class="kw">new</span> Array(n + <span class="num">1</span>);\n'+
+'<span class="cm">// Is this O(n) or more?</span>',
+    opts:['O(n)','O(n log n)','O(2ⁿ)','O(n²)'], ans:0,
+    exp:'A complete binary tree with n nodes stores exactly n values in the array (indices 1..n). <strong>O(n) space</strong>. If the tree were NOT complete (sparse), this array representation would waste space — e.g. a right-skewed tree of height h would need an array of size 2^h. Complete trees avoid this waste.' },
+
+  // ── 95
+  { tags:['time','hard'], text:'Time complexity of this randomized QuickSelect for kth smallest element?',
+    code:
+'<span class="kw">function</span> <span class="fn">quickSelect</span>(arr, k) {\n'+
+'  <span class="kw">if</span> (arr.length === <span class="num">1</span>) <span class="kw">return</span> arr[<span class="num">0</span>];\n'+
+'  <span class="kw">const</span> pivot = arr[Math.random() * arr.length | <span class="num">0</span>];\n'+
+'  <span class="kw">const</span> left   = arr.filter(x => x < pivot);\n'+
+'  <span class="kw">const</span> middle = arr.filter(x => x === pivot);\n'+
+'  <span class="kw">const</span> right  = arr.filter(x => x > pivot);\n'+
+'  <span class="kw">if</span> (k <= left.length) <span class="kw">return</span> <span class="fn">quickSelect</span>(left, k);\n'+
+'  <span class="kw">if</span> (k <= left.length + middle.length) <span class="kw">return</span> pivot;\n'+
+'  <span class="kw">return</span> <span class="fn">quickSelect</span>(right, k - left.length - middle.length);\n'+
+'}',
+    opts:['O(n) average, O(n²) worst','O(n log n) always','O(log n) average','O(n) always'], ans:0,
+    exp:'With random pivot, each partition reduces problem size by ~half on average. T(n) = T(n/2) + O(n) → O(n) average. Worst case (always picking min/max): T(n) = T(n-1) + O(n) → <strong>O(n) average, O(n²) worst case</strong>. Median-of-medians achieves O(n) deterministically.' },
+
+  // ── 96
+  { tags:['both','med'], text:'Time AND space for this word ladder BFS (dictionary of n words length L)?',
+    code:
+'<span class="cm">// BFS from beginWord to endWord</span>\n'+
+'<span class="cm">// Each step: change one letter</span>\n'+
+'<span class="cm">// Check all n words in dict per step</span>\n'+
+'<span class="cm">// Or build graph first: n² pairs, each L comparison</span>\n'+
+'<span class="cm">// Max BFS levels = L (word length)</span>',
+    opts:['Time O(n²), Space O(n)','Time O(n × L²), Space O(n × L)','Time O(n² × L), Space O(n)','Time O(n × L), Space O(n)'], ans:1,
+    exp:'Building the graph: for each of n words, generate L×26 possible neighbors (change each of L letters to 26 alternatives) and check dict membership. Total: O(n × L × 26) = <strong>O(n × L²)</strong> (each check is O(L) string comparison). BFS visits at most n nodes with O(L) per neighbor check. Space: O(n×L) for visited set storing words. <strong>Space O(n × L)</strong>.' },
+
+  // ── 97
+  { tags:['time','hard'], text:'Time complexity of the Aho-Corasick automaton traversal after construction?',
+    code:
+'<span class="cm">// Pre-built automaton from k patterns (total length m)</span>\n'+
+'<span class="cm">// Now search text of length n</span>\n'+
+'<span class="cm">// At each character: single state transition O(1)</span>\n'+
+'<span class="cm">// Plus output: enumerate all matches at this state</span>\n'+
+'<span class="cm">// Total matches across entire text: z</span>',
+    opts:['O(n × m)','O(n + z)','O(n × k)','O(n log m)'], ans:1,
+    exp:'Once the automaton is built, text traversal is a simple DFA scan: one state transition per character (O(1) with precomputed goto function). Enumerating z total matches adds O(z). Total search phase: <strong>O(n + z)</strong>. This is optimal — you can\'t do better than reading the text (O(n)) plus reporting matches (O(z)).' },
+
+  // ── 98
+  { tags:['both','hard'], text:'Time AND space complexity of this sparse table for range minimum queries?',
+    code:
+'<span class="cm">// Preprocessing: build sparse table</span>\n'+
+'<span class="cm">// sparse[i][j] = min of arr[i..i+2^j-1]</span>\n'+
+'<span class="cm">// Build: for j=1..log(n), for i=0..n-2^j</span>\n'+
+'<span class="cm">// Query: any range [l,r] in O(1)</span>\n'+
+'<span class="cm">// Two overlapping ranges cover [l,r] completely</span>',
+    opts:['Build O(n), Query O(log n), Space O(n)','Build O(n log n), Query O(1), Space O(n log n)','Build O(n²), Query O(1), Space O(n²)','Build O(n log n), Query O(log n), Space O(n)'], ans:1,
+    exp:'Preprocessing: O(log n) levels, each with O(n) entries computed in O(1) each → <strong>Build O(n log n)</strong>. Query: two overlapping power-of-2 ranges always cover any [l,r] exactly → <strong>Query O(1)</strong>. Storage: O(n log n) table entries → <strong>Space O(n log n)</strong>. Trade-off: more space than a segment tree (O(n)) for faster queries (O(1) vs O(log n)).' },
+
+  // ── 99
+  { tags:['time','easy'], text:'Time complexity of finding the maximum depth of a binary tree?',
+    code:
+'<span class="kw">function</span> <span class="fn">maxDepth</span>(root) {\n'+
+'  <span class="kw">if</span> (!root) <span class="kw">return</span> <span class="num">0</span>;\n'+
+'  <span class="kw">const</span> left  = <span class="fn">maxDepth</span>(root.left);\n'+
+'  <span class="kw">const</span> right = <span class="fn">maxDepth</span>(root.right);\n'+
+'  <span class="kw">return</span> <span class="num">1</span> + Math.max(left, right);\n'+
+'}',
+    opts:['O(log n)','O(n)','O(n log n)','O(h)'], ans:1,
+    exp:'The function visits every node exactly once — including leaf nodes and every internal node. No shortcuts are possible without prior knowledge. <strong>O(n)</strong>. O(h) is tempting but wrong: to compute the depth, every subtree must be fully evaluated. You can\'t stop early.' },
+
+  // ── 100
+  { tags:['both','hard'], text:'FINAL BOSS: Time AND space for this complete Dijkstra with adjacency list and min-heap, tracking the actual path?',
+    code:
+'<span class="kw">function</span> <span class="fn">dijkstra</span>(graph, src) {\n'+
+'  <span class="kw">const</span> dist = {}, prev = {}, heap = <span class="kw">new</span> MinHeap();\n'+
+'  <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">in</span> graph) { dist[v] = Infinity; prev[v] = <span class="kw">null</span>; }\n'+
+'  dist[src] = <span class="num">0</span>; heap.insert([<span class="num">0</span>, src]);\n'+
+'  <span class="kw">while</span> (!heap.isEmpty()) {\n'+
+'    <span class="kw">const</span> [d, u] = heap.extractMin();\n'+
+'    <span class="kw">if</span> (d > dist[u]) <span class="kw">continue</span>;\n'+
+'    <span class="kw">for</span> (<span class="kw">const</span> [v, w] <span class="kw">of</span> graph[u]) {\n'+
+'      <span class="kw">if</span> (dist[u] + w < dist[v]) {\n'+
+'        dist[v] = dist[u] + w;\n'+
+'        prev[v] = u; heap.insert([dist[v], v]);\n'+
+'      }\n'+
+'    }\n'+
+'  }\n'+
+'  <span class="kw">return</span> { dist, prev };\n'+
+'}',
+    opts:['Time O(V²), Space O(V)','Time O((V+E) log V), Space O(V+E)','Time O(E log V), Space O(V)','Time O(V log V + E), Space O(V+E)'], ans:1,
+    exp:'Each vertex is extracted from the heap once: O(V log V). Each edge may trigger one heap insertion: O(E log V). Combined: <strong>Time O((V+E) log V)</strong>. Space: dist and prev arrays are O(V). The heap can hold at most V+E entries (lazy deletion — stale entries remain). <strong>Space O(V+E)</strong>. This is the standard Dijkstra complexity.' },
+];
+
+function buildAll() {
+  var container = document.getElementById('q-container');
+  container.innerHTML = '';
+  var letters = ['A','B','C','D'];
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i];
+    var card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qc-' + i;
+    card.dataset.tags = q.tags.join(' ');
+
+    var tagsHtml = '';
+    for (var t = 0; t < q.tags.length; t++) {
+      var tg = q.tags[t];
+      var cls = tg === 'time' ? 'tag-time' : tg === 'space' ? 'tag-space' : tg === 'both' ? 'tag-both' : tg === 'hard' ? 'tag-hard' : tg === 'med' ? 'tag-med' : 'tag-easy';
+      tagsHtml += '<span class="tag ' + cls + '">' + tg + '</span>';
+    }
+
+    var optsHtml = '';
+    for (var o = 0; o < q.opts.length; o++) {
+      optsHtml += '<button class="opt-btn" id="opt-'+i+'-'+o+'" onclick="attempt('+i+','+o+')">' +
+        '<span class="opt-letter">'+letters[o]+'</span>' + q.opts[o] +
+        '</button>';
+    }
+
+    card.innerHTML =
+      '<div class="q-header">' +
+        '<div class="q-num" id="qnum-'+i+'">'+(i+1)+'</div>' +
+        '<div class="q-content">' +
+          '<div class="q-tags">'+tagsHtml+'</div>' +
+          '<div class="q-text">'+q.text+'</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="code-wrap"><pre>' + q.code + '</pre></div>' +
+      '<div class="options">' + optsHtml + '</div>' +
+      '<div class="explanation" id="exp-'+i+'"></div>';
+
+    container.appendChild(card);
+  }
+}
+
+function attempt(qIdx, optIdx) {
+  if (state[qIdx] !== undefined) return;
+  var q = Q[qIdx];
+  var isCorrect = optIdx === q.ans;
+  state[qIdx] = isCorrect ? 'correct' : 'wrong';
+
+  var card = document.getElementById('qc-' + qIdx);
+  var qnum = document.getElementById('qnum-' + qIdx);
+  var expBox = document.getElementById('exp-' + qIdx);
+
+  card.className = 'q-card ' + (isCorrect ? 'answered-correct' : 'answered-wrong');
+  qnum.className = 'q-num ' + (isCorrect ? 'correct' : 'wrong');
+  qnum.textContent = isCorrect ? '✓' : '✗';
+
+  for (var o = 0; o < q.opts.length; o++) {
+    var btn = document.getElementById('opt-'+qIdx+'-'+o);
+    btn.disabled = true;
+    if (o === q.ans) {
+      btn.className = 'opt-btn correct';
+    } else if (o === optIdx && !isCorrect) {
+      btn.className = 'opt-btn wrong';
+    }
+  }
+
+  expBox.innerHTML = q.exp;
+  expBox.className = 'explanation show';
+
+  answered++;
+  if (isCorrect) correct++; else wrong++;
+  updateHeader();
+
+  if (answered === Q.length) showScore();
+}
+
+function updateHeader() {
+  document.getElementById('h-answered').textContent = answered;
+  document.getElementById('h-correct').textContent = correct;
+  document.getElementById('h-wrong').textContent = wrong;
+  document.getElementById('prog-bar').style.width = (answered / Q.length * 100) + '%';
+}
+
+function showScore() {
+  var sc = document.getElementById('scorecard');
+  sc.style.display = 'block';
+  document.getElementById('sc-num').textContent = correct;
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+  var pct = Math.round(correct / Q.length * 100);
+  document.getElementById('sc-pct').textContent = pct + '%';
+  var msgs = [
+    [90, 'Big O Master 🏆', 'You have exceptional complexity intuition.'],
+    [75, 'Strong Engineer 🔥', 'You\'re ready to ace any DSA interview.'],
+    [60, 'Solid Foundation ✨', 'Good progress — review the hard questions.'],
+    [40, 'Keep Grinding 💪', 'Go back to basics and try again.'],
+    [0,  'Just Getting Started 🌱', 'Study the explanations carefully.']
+  ];
+  for (var m = 0; m < msgs.length; m++) {
+    if (pct >= msgs[m][0]) {
+      document.getElementById('sc-msg').textContent = msgs[m][1];
+      document.getElementById('sc-sub').textContent = msgs[m][2];
+      break;
+    }
+  }
+  sc.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartAll() {
+  answered = 0; correct = 0; wrong = 0;
+  state = {};
+  updateHeader();
+  document.getElementById('scorecard').style.display = 'none';
+  buildAll();
+  applyFilter(currentFilter);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterQ(btn, filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.className = 'filter-btn'; });
+  btn.className = 'filter-btn active';
+  applyFilter(filter);
+}
+
+function applyFilter(filter) {
+  var cards = document.querySelectorAll('.q-card');
+  var visible = 0;
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i];
+    var idx = parseInt(card.id.replace('qc-',''));
+    var tags = card.dataset.tags;
+    var show = false;
+    if (filter === 'all') show = true;
+    else if (filter === 'time') show = tags.indexOf('time') !== -1 && tags.indexOf('both') === -1;
+    else if (filter === 'space') show = tags.indexOf('space') !== -1 && tags.indexOf('both') === -1;
+    else if (filter === 'both') show = tags.indexOf('both') !== -1;
+    else if (filter === 'unanswered') show = state[idx] === undefined;
+    else if (filter === 'wrong') show = state[idx] === 'wrong';
+    card.style.display = show ? 'block' : 'none';
+    if (show) visible++;
+  }
+  var empty = document.getElementById('empty-state');
+  empty.className = visible === 0 ? 'empty' : 'empty hidden';
+}
+
+buildAll();
+</script>
+</body>
+</html>
